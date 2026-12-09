@@ -11,10 +11,17 @@ SKILL.md の操作を、herdr でどう行うか。SKILL.md の用語との対�
 | 表示名 | workspace の label |
 | 起動先 | workspace の root pane の `pane_id` |
 | エージェント（ツールの種類） | `agent start` の `--kind` の値（今は `claude`） |
-| 委任先のセッション | herdr の agent（`agent list` の 1 行） |
+| 委任先のセッション（orchestrator、worker） | herdr の agent（`agent list` の 1 行） |
 | セッション名 | herdr のエージェント名（`agent start` に渡す名前。`[a-z][a-z0-9_-]{0,31}`）。Claude Code の `/rename` などで付けるセッション名とは別 |
 | 状態「終わった・入力待ち」 | `done`、`idle` |
 | 状態「確認待ち」 | `blocked` |
+
+## conductor と orchestrator の両方が使う
+
+- 下の操作は、conductor も orchestrator も使う。herdr は、どのセッションが作った workspace かを区別しない。
+  - orchestrator は、自分が作った workspace（表示名が `<theme>-` で始まるもの）だけを操作する。`herdr workspace list` や `agent list` には、ほかのテーマや固定のセッションも出るので、名前で見分ける。
+  - 固定のセッションへの `agent prompt` は、conductor だけが送る（SKILL.md の「固定のセッション」）。orchestrator と worker が送るのは禁止。
+- 作業中（`working`）のセッションに `agent prompt` を送ったときに、どう扱われるか（入力欄に残るか、次の入力として順に渡るか）は未確認。送る前に `agent list` で状態を見て、`done` か `idle` のときに送る。
 
 ## 困ったときの参照
 
@@ -36,7 +43,7 @@ herdr workspace list
 herdr workspace rename <workspace_id> <新しい表示名>
 ```
 
-- 端末を再起動したあと、herdr が前の workspace を label ごと残すことがある。その中でメインのセッションが起動すると、固定のセッションの label が自分の workspace に付いたままになる。SKILL.md の「起動した直後の確認」は、これに備えたもの。
+- 端末を再起動したあと、herdr が前の workspace を label ごと残すことがある。その中で conductor が起動すると、固定のセッションや orchestrator の label が自分の workspace に付いたままになる。SKILL.md の「起動した直後の確認」は、これに備えたもの。
 
 ### 作業場所を作る
 
@@ -50,9 +57,9 @@ herdr workspace create --cwd <作業ディレクトリ> --label <表示名> --no
 ### エージェントを起動する
 
 ```sh
-# タスクごとのセッション。準備ができるまで待つ
+# タスクごとの worker。準備ができるまで待つ
 herdr agent start <セッション名> --kind claude --pane <pane_id> --timeout 60000
-# claude に引数を渡すときは -- のあとに書く（固定のセッションの --agent など）
+# claude に引数を渡すときは -- のあとに書く（orchestrator や固定のセッションの --agent など）
 herdr agent start <セッション名> --kind claude --pane <pane_id> --timeout 60000 -- --agent <definition>
 ```
 
@@ -110,6 +117,7 @@ until [ -f <report> ]; do sleep 60; done; herdr agent wait <セッション名> 
 ```
 
 - `agent wait` は 10 分ほどでタイムアウトする。そのときは、もう一度待てばよい。
+- 報告ファイルを先に待つのは、orchestrator が worker を待つ間 `idle` に見えるため。往復のたびに報告のパスを新しくする（同じパスだと、前の報告があるのですぐ抜けてしまう）。
 - `blocked` は、許可の確認で止まっているということ。`出力を読む` で中身を見て、ユーザーに伝える。
 
 ### 作業場所を閉じる
@@ -119,6 +127,7 @@ herdr workspace close <workspace_id>
 ```
 
 - 自分が作っていない workspace は、ユーザーに言われない限り閉じない。
+- orchestrator は、自分が作った worker の workspace を、orchestrator.md の「worker の作業場所を閉じる」の条件をすべて満たすときだけ閉じてよい。`workspace_id` は `herdr workspace list` で表示名（`<theme>-<task>`）から取り直す。前に控えた ID や並び順を使わない。
 
 ### git の worktree を用意する（任意）
 

@@ -2,10 +2,11 @@
 
 ## このファイルの位置づけ
 
-- 今は、メインのセッションも委任先のセッションも、エージェントは claude（Claude Code）だけを使う。
+- 今は、conductor も orchestrator も worker も、エージェントは claude（Claude Code）だけを使う。
 - このファイルは、将来 codex など別のエージェントを併用するときに読む設計メモ。手順として読ませるものではない。
 - 何が・どこに・どう書いてあるかを、軸ごとに整理する。ほかのエージェントでの値は調べていない。すべて「未確認」とし、推測で書かない。
-- 用語（エージェント、セッション、セッション名、作業場所、backend）は SKILL.md の「用語と操作」に従う。
+- 用語（エージェント、セッション、conductor、orchestrator、worker、セッション名、作業場所、backend）は SKILL.md の「用語と操作」に従う。
+- 「今の置き場所」の列は 2026-11-27 時点（2 層のころ）のもの。3 層にしたあとの置き場所は、下の表の注に足した。
 
 ## エージェントによって違うもの
 
@@ -29,6 +30,8 @@
 | メインのセッションに chief-of-ai-staff を読ませる方法 | `~/.claude/CLAUDE.md` の「作業の進め方」で skill を指す。skill の description にも「依頼された作業全般で使う」とある | `~/.claude/CLAUDE.md`、SKILL.md の frontmatter | 未確認 |
 | 一時ファイルの置き場所 | Claude Code のスクラッチパッド（指示書と報告を置く） | SKILL.md「1. 指示書を書く」、`~/.claude/agents/*.md`「守ること」 | 未確認 |
 | 応答の言語とコミットの署名 | `~/.claude/settings.json` の `language: Japanese` と `attribution.commit` | `~/.claude/settings.json` | 未確認 |
+| 役割（conductor・orchestrator・worker）の見分け方 | conductor はユーザーと直接話すセッション。orchestrator は `--agent <orchestrator.definition>` と指示書の「役割: orchestrator」。worker は指示書の「役割: worker」（書いていなければ worker） | SKILL.md「自分の役割」、orchestrator.md、`~/.claude/agents/orchestrator.md`、`~/.claude/CLAUDE.md`「作業の進め方」（3 層の案で追加） | 未確認 |
+| orchestrator がユーザーに話しかけないための制限 | エージェント定義の `disallowedTools` に AskUserQuestion を入れる。本文の「してはいけないこと」が主な守り | `~/.claude/agents/orchestrator.md`（3 層の案で追加） | 未確認 |
 
 ## 併用するときに、どこに何を足すか（案）
 
@@ -50,9 +53,10 @@
 
 - 共通の決まり（terraform を実行しない、書き込み先の制限、外部に出る文面）は、今は `~/.claude/CLAUDE.md` にしか無い。ほかのエージェントのセッションには届かない。
   - SKILL.md の「1. 指示書を書く」と「共通の制約」は、「委任先のセッションも読むので、指示書に重ねて書かない」としている。ほかのエージェントに任せるときは、この前提が崩れる。指示書に貼り直す必要がある。
+- orchestrator も、Claude Code のエージェント定義（`--agent`、`disallowedTools`）に依っている。ほかのエージェントで orchestrator を動かすときは、「ユーザーに話しかけない」「外へ書き込まない」を本文の決まりだけで守ることになる。
 - 固定のセッション（wiki、tracker）は、Claude Code のエージェント定義（`--agent`、`disallowedTools`）と、claude.ai のコネクタの MCP に依っている。
   - ほかのエージェントで動かすには、役割の定義、ツールの制限、Jira・Confluence への接続を、そのエージェントの仕組みで作り直す必要がある。
   - ツールの制限が効かないエージェントでは、本文の「守ること」だけが守りになる。
 - 状態の伝わり方は、herdr が入れた連携（claude では hook。ファイルに `HERDR_INTEGRATION_ID=claude` とある）に依る。ほかの kind で同じように「確認待ち」を見分けられるかは未確認。
 - 手順書の skill は、Skill ツールで読む前提で書いてある。ほかのエージェントでは、ファイルのパスで読ませるなど、読ませ方を決める必要がある。
-- メインのセッションをほかのエージェントで動かすときは、chief-of-ai-staff を読ませる仕組みも作り直す必要がある（今は `~/.claude/CLAUDE.md` と skill の description）。
+- conductor をほかのエージェントで動かすときは、chief-of-ai-staff を読ませる仕組みも作り直す必要がある（今は `~/.claude/CLAUDE.md` と skill の description）。
