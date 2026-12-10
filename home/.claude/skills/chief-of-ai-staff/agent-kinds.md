@@ -17,7 +17,8 @@
 | 起動のコマンドと引数 | herdr の `agent start <セッション名> --kind claude --pane <pane_id>`。claude に渡す引数は `--` のあとに書く | backends/herdr.md「エージェントを起動する」、SKILL.md「操作」の表と「タスクごとのセッション」の手順 2 | 未確認 |
 | 入力を受け付けられるようになったことの判定 | herdr の `agent start` が、入力を受け付けられるようになるまで待って返す（`--timeout`） | backends/herdr.md「エージェントを起動する」 | 未確認 |
 | 起動時に出る確認の画面 | 信頼済みでないディレクトリで、フォルダを信頼するかの確認で止まる | backends/herdr.md「エージェントを起動する」 | 未確認 |
-| 役割の定義の渡し方 | エージェント定義 `~/.claude/agents/<definition>.md` を `--agent` で渡す。困るときは `--append-system-prompt-file` に切り替える | SKILL.md「固定のセッション」、config の `fixed_agents.<役割>.definition`、`~/.claude/agents/tracker-sync.md`・`wiki-writer.md` | 未確認 |
+| 役割の定義の渡し方 | エージェント定義 `~/.claude/agents/<definition>.md` を `--agent` で渡す。困るときは `--append-system-prompt-file` に切り替える | SKILL.md「固定のセッション」、config の `fixed_agents.<役割>.definition`、`~/.claude/agents/tracker-sync.md`・`wiki-writer.md`・`advisor.md`（advisor は 2026-12-10 に追加） | 未確認 |
+| 役割ごとのモデルの渡し方 | config の `fixed_agents.<役割>.model` を、起動のときに claude の `--model` で渡す（今は advisor だけ。空なら既定） | SKILL.md「固定のセッション」、backends/herdr.md「エージェントを起動する」、config の `fixed_agents.advisor.model`（2026-12-10 に追加） | 未確認 |
 | 役割ごとのツールの制限 | エージェント定義の frontmatter の `disallowedTools`（Agent、Workflow、書き込み先以外の MCP ツール） | `~/.claude/agents/*.md` の frontmatter | 未確認 |
 | 全セッション共通の決まりの置き場所 | `~/.claude/CLAUDE.md` の「どのセッションでも守ること」（terraform を実行しない、書き込み先の制限、外部に出る文面） | `~/.claude/CLAUDE.md`。SKILL.md「1. 指示書を書く」「共通の制約」と config の `constraints` のコメントが、そこを参照する | 未確認 |
 | 手順書（skill）の読ませ方 | `~/.claude/skills/<名前>/SKILL.md` に置き、Skill ツールで読む | `~/.claude/agents/*.md`「サービスの選び方」、config.example.yaml の `services` のコメント | 未確認 |
@@ -30,7 +31,7 @@
 | メインのセッションに chief-of-ai-staff を読ませる方法 | `~/.claude/CLAUDE.md` の「作業の進め方」で skill を指す。skill の description にも「依頼された作業全般で使う」とある | `~/.claude/CLAUDE.md`、SKILL.md の frontmatter | 未確認 |
 | 一時ファイルの置き場所 | Claude Code のスクラッチパッド（指示書と報告を置く） | SKILL.md「1. 指示書を書く」、`~/.claude/agents/*.md`「守ること」 | 未確認 |
 | 応答の言語とコミットの署名 | `~/.claude/settings.json` の `language: Japanese` と `attribution.commit` | `~/.claude/settings.json` | 未確認 |
-| 役割（conductor・orchestrator・worker）の見分け方 | conductor はユーザーと直接話すセッション。orchestrator は `--agent <orchestrator.definition>` と指示書の「役割: orchestrator」。worker は指示書の「役割: worker」（書いていなければ worker） | SKILL.md「自分の役割」、orchestrator.md、`~/.claude/agents/orchestrator.md`、`~/.claude/CLAUDE.md`「作業の進め方」（3 層の案で追加） | 未確認 |
+| 役割（conductor・orchestrator・worker）の見分け方 | conductor はユーザーと直接話すセッション。orchestrator は `--agent <orchestrator.definition>` と指示書の「役割: orchestrator」。worker は指示書の「役割: worker」（書いていなければ worker）。advisor は `--agent <fixed_agents.advisor.definition>` と、相談のファイルの「相談: advisor」 | SKILL.md「自分の役割」、orchestrator.md、`~/.claude/agents/orchestrator.md`、`~/.claude/CLAUDE.md`「作業の進め方」（3 層の案で追加） | 未確認 |
 | orchestrator がユーザーに話しかけないための制限 | エージェント定義の `disallowedTools` に AskUserQuestion を入れる。本文の「してはいけないこと」が主な守り | `~/.claude/agents/orchestrator.md`（3 層の案で追加） | 未確認 |
 
 ## 併用するときに、どこに何を足すか（案）
@@ -54,7 +55,8 @@
 - 共通の決まり（terraform を実行しない、書き込み先の制限、外部に出る文面）は、今は `~/.claude/CLAUDE.md` にしか無い。ほかのエージェントのセッションには届かない。
   - SKILL.md の「1. 指示書を書く」と「共通の制約」は、「委任先のセッションも読むので、指示書に重ねて書かない」としている。ほかのエージェントに任せるときは、この前提が崩れる。指示書に貼り直す必要がある。
 - orchestrator も、Claude Code のエージェント定義（`--agent`、`disallowedTools`）に依っている。ほかのエージェントで orchestrator を動かすときは、「ユーザーに話しかけない」「外へ書き込まない」を本文の決まりだけで守ることになる。
-- 固定のセッション（wiki、tracker）は、Claude Code のエージェント定義（`--agent`、`disallowedTools`）と、claude.ai のコネクタの MCP に依っている。
+- 固定のセッション（wiki、tracker、advisor）は、Claude Code のエージェント定義（`--agent`、`disallowedTools`）に依っている。wiki と tracker は、claude.ai のコネクタの MCP にも依っている。
+  - advisor の `--model` に渡すモデルの名前（今は `claude-fable-5-2`）は Claude Code のもの。ほかのエージェントでは、モデルの指定のしかたも名前も違う（未確認）。
   - ほかのエージェントで動かすには、役割の定義、ツールの制限、Jira・Confluence への接続を、そのエージェントの仕組みで作り直す必要がある。
   - ツールの制限が効かないエージェントでは、本文の「守ること」だけが守りになる。
 - 状態の伝わり方は、herdr が入れた連携（claude では hook。ファイルに `HERDR_INTEGRATION_ID=claude` とある）に依る。ほかの kind で同じように「確認待ち」を見分けられるかは未確認。

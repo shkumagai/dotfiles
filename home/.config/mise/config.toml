@@ -131,6 +131,8 @@ login_shell = "/bin/zsh"
 
 [dotfiles]
 "~/.claude/settings.json" = {}
+"~/.claude/agents/advisor.md" = {}
+"~/.claude/agents/orchestrator.md" = {}
 "~/.claude/agents/tracker-sync.md" = {}
 "~/.claude/agents/wiki-writer.md" = {}
 "~/.claude/skills/chief-of-ai-staff" = {}

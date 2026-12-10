@@ -26,11 +26,12 @@
 ## 守ること
 - `chief-of-ai-staff` skill の orchestrator.md の「してはいけないこと」「守ること」と、SKILL.md の「共通の制約」に従う。
 - worker に許してよい書き込み先: {例: `<repo>` への Draft PR の作成（github-pr-writing skill に従う）。無ければ「無し（読み取りだけ）」}
-- 課題管理と wiki への書き込みは、固定のセッション向けの指示書にして返す。固定のセッションにプロンプトを送るのは禁止（送るのは conductor だけ。worker にも送らせない）。
+- 課題管理と wiki への書き込みは、固定のセッション向けの指示書にして返す。固定のセッション（tracker、wiki）にプロンプトを送るのは禁止（送るのは conductor だけ。worker にも送らせない）。
+- 技術的な判断で迷ったら、advisor（{fixed_agents.advisor.name}）に相談してよい（SKILL.md の「advisor に相談する」）。worker にも、ひな形の「相談」のとおりに許してよい。質問のファイルは相談の置き場所（`fixed_agents.advisor.consult_dir`）に書いてよい。外に出る文面、外への書き込みの承認、ユーザーが決めた仕様を変えること、範囲を広げることは相談せず、報告に書いて止まる。{advisor を使わせないなら「advisor に相談しない」と書く}
 - 自分が作った worker の作業場所は、orchestrator.md の「worker の作業場所を閉じる」の条件をすべて満たすときだけ閉じてよい。
 - {config の constraints を貼る}
 - {対象のリポジトリの CLAUDE.md の禁止事項}
 
 ## 報告
-- {報告の絶対パス} に、orchestrator.md の「報告」の形で書く。報告ファイルは、返すときに最後に書く。
+- {報告の絶対パス} に、orchestrator.md の「報告」の形で書く。報告ファイルは、返すときに最後に書く。advisor に相談したら、「advisor への相談」に並べる。
 - {このほかに入れてほしいもの}

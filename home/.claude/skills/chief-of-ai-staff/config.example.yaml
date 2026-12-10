@@ -35,10 +35,15 @@ orchestrator:
 task_list:
   path: ~/.claude/skills/chief-of-ai-staff/state/tasks.md
 
-# 役割 → 固定のセッション（外部への書き込みを受け持つ worker）。
-# ここに書いた役割の作業（外部への書き込み）は、この固定のセッションにだけ任せる。
-# 指示書は conductor と orchestrator のどちらが書いてもよい。プロンプトを送るのは conductor だけ（orchestrator と worker からは禁止）。
-# 指示書の冒頭には「送り主: conductor」「承認: ユーザーが MM/DD HH:MM に承認（…）」の 2 行を書く。無ければ固定のセッションは止まる。
+# 役割 → 固定のセッション（外部への書き込みを受け持つ worker と、相談先の advisor）。
+# tracker・wiki: ここに書いた役割の作業（外部への書き込み）は、この固定のセッションにだけ任せる。
+#   指示書は conductor と orchestrator のどちらが書いてもよい。プロンプトを送るのは conductor だけ（orchestrator と worker からは禁止）。
+#   指示書の冒頭には「送り主: conductor」「承認: ユーザーが MM/DD HH:MM に承認（…）」の 2 行を書く。無ければ固定のセッションは止まる。
+# advisor: 相談先。プロンプトを送るのは orchestrator と worker だけ（conductor は送らない）。読み取りだけで、答えのファイルにだけ書く。
+#   手順は SKILL.md の「advisor に相談する」。使わないなら、行ごと消してよい。
+#   model: 起動のときに claude に --model で渡すモデル。空なら既定のモデル。
+#   consult_dir: 相談（質問と答えのファイル）を置くディレクトリ。advisor の作業ディレクトリもここにする（答えを書く先が作業ディレクトリの中になり、許可の確認で止まりにくい）。
+#   keep_days: conductor が終業の片付けで、これより古い相談を消す日数。
 #   name:         セッション名（「エージェントを起動する」「プロンプトを送る」で使う名前）
 #   display_name: 作業場所の表示名
 #   definition:   エージェント定義の名前。~/.claude/agents/<definition>.md を用意し、--agent に渡す
@@ -63,6 +68,13 @@ fixed_agents:
     default_service: confluence
     services:
       confluence: confluence-writing
+  advisor:   # 相談先（技術的な判断で迷ったときに、orchestrator と worker が相談する。読み取りだけ）
+    name: advisor
+    display_name: advisor
+    definition: advisor
+    model: ""   # 例: claude-opus-5-5。空なら既定のモデル
+    consult_dir: ~/.claude/skills/chief-of-ai-staff/state/advisor   # 相談（質問と答えのファイル）の置き場所。advisor の作業ディレクトリもここにする
+    keep_days: 7   # conductor が終業の片付けで、これより古い相談を消す
 
 # 固定のセッションの、以前の表示名。
 # 自分の作業場所にこれらや fixed_agents の表示名が付いていたら、self_display_name に付け直す。

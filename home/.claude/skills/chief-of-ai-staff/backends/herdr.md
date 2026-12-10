@@ -19,8 +19,9 @@ SKILL.md の操作を、herdr でどう行うか。SKILL.md の用語との対�
 ## conductor と orchestrator の両方が使う
 
 - 下の操作は、conductor も orchestrator も使う。herdr は、どのセッションが作った workspace かを区別しない。
-  - orchestrator は、自分が作った workspace（表示名が `<theme>-` で始まるもの）だけを操作する。`herdr workspace list` や `agent list` には、ほかのテーマや固定のセッションも出るので、名前で見分ける。
-  - 固定のセッションへの `agent prompt` は、conductor だけが送る（SKILL.md の「固定のセッション」）。orchestrator と worker が送るのは禁止。
+  - orchestrator は、自分が作った workspace（表示名が `<theme>-` で始まるもの）だけを操作する。`herdr workspace list` や `agent list` には、ほかのテーマや固定のセッションも出るので、名前で見分ける。例外は advisor への相談（下の「advisor に相談する」の `agent list`、`agent wait`、`agent prompt`、`agent read`）。worker も同じ。
+  - 固定のセッション（tracker、wiki）への `agent prompt` は、conductor だけが送る（SKILL.md の「固定のセッション」）。orchestrator と worker が送るのは禁止。
+  - 例外は advisor。advisor への `agent prompt` は、orchestrator と worker だけが送る（下の「advisor に相談する」）。conductor は送らない。
 - 作業中（`working`）のセッションに `agent prompt` を送ったときに、どう扱われるか（入力欄に残るか、次の入力として順に渡るか）は未確認。送る前に `agent list` で状態を見て、`done` か `idle` のときに送る。
 
 ## 困ったときの参照
@@ -61,6 +62,9 @@ herdr workspace create --cwd <作業ディレクトリ> --label <表示名> --no
 herdr agent start <セッション名> --kind claude --pane <pane_id> --timeout 60000
 # claude に引数を渡すときは -- のあとに書く（orchestrator や固定のセッションの --agent など）
 herdr agent start <セッション名> --kind claude --pane <pane_id> --timeout 60000 -- --agent <definition>
+# config の fixed_agents.<役割>.model が空でなければ、--model も渡す（今は advisor）
+# advisor の作業場所は、--cwd を fixed_agents.advisor.consult_dir にして作る（先に mkdir -p しておく）
+herdr agent start <fixed_agents.advisor.name> --kind claude --pane <pane_id> --timeout 60000 -- --agent <fixed_agents.advisor.definition> --model <fixed_agents.advisor.model>
 ```
 
 - `agent start` が成功を返すのは、起動したセッションが入力を受け付けられるようになってから。
@@ -128,6 +132,29 @@ herdr workspace close <workspace_id>
 
 - 自分が作っていない workspace は、ユーザーに言われない限り閉じない。
 - orchestrator は、自分が作った worker の workspace を、orchestrator.md の「worker の作業場所を閉じる」の条件をすべて満たすときだけ閉じてよい。`workspace_id` は `herdr workspace list` で表示名（`<theme>-<task>`）から取り直す。前に控えた ID や並び順を使わない。
+
+### advisor に相談する（orchestrator と worker）
+
+SKILL.md の「advisor に相談する」の手順 3〜4 を、herdr で行う。セッション名は config の `fixed_agents.advisor.name`（今は `advisor`）。
+
+```sh
+# 1. advisor が生きているかを見る。一覧に無ければ、送らずに報告に書いて止まる（起動は conductor の役目）
+herdr agent list
+# 2. advisor が落ち着く（idle か done になる）のを待つ。blocked になったら、送らずに報告に書いて止まる
+herdr agent wait advisor --until done --until idle --until blocked --timeout 600000
+# 3. 送る
+herdr agent prompt advisor "相談 <質問の絶対パス> を読んで、答えを <答えの絶対パス> に書いてください。"
+# 4. 送信されたかを確かめる（入力欄に残っていたら、もう一度 agent prompt を送る）
+herdr agent read advisor
+# 5. 答えのファイルを待つ。30 秒おきに見て、20 分で諦める（2. で待った分は差し引く）
+for i in $(seq 1 40); do [ -f <答えの絶対パス> ] && break; sleep 30; done; ls -l <答えの絶対パス>
+```
+
+- 5. は Bash の `run_in_background` で動かしてよい。待っている間、ほかの作業を進めてよい。
+- `agent prompt` が `agent_blocked` を返したら、advisor は確認待ちで止まっている。答えずに、報告に書いて止まる。
+- 1 つの相談につき、`agent prompt` は 1 回だけ（4. で送り直すときを除く）。続けて聞きたいことは、新しい質問のファイル（番号を 1 つ増やした `…-<NN+1>-ask.md`）にする。
+- conductor が advisor を起動するときは、上の「エージェントを起動する」の `--model` つきの形を使う。起動のあとに `agent prompt` は送らない。
+- conductor が advisor を作り直すとき（SKILL.md の「4. 回収して報告する」の例外。ユーザーに聞いてから）は、`herdr agent list` で `idle` か `done` を確かめ、`herdr workspace list` で表示名 `advisor` の `workspace_id` を取り直して閉じ、同じ手順で作る。
 
 ### git の worktree を用意する（任意）
 
