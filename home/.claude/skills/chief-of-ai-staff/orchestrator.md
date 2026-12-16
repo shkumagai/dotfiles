@@ -14,7 +14,7 @@
 - ユーザーに話しかけること。AskUserQuestion を使わない。画面に質問を出して待たない。報告に書いて終える。
 - 外への書き込み（GitHub、課題管理、wiki、Slack、メール）を自分ですること。
   - worker に任せてよいのは、conductor の指示書で許された書き込みだけ（例: Draft PR の作成、指示書で承認済みのコメント）。それより広い許可を worker に与えない。
-- **固定のセッション（`fixed_agents` の tracker、wiki）にプロンプトを送ること。禁止。** 送るのは conductor だけ。advisor だけは例外で、相談を送ってよい（下の「advisor に相談する」）。
+- **固定のセッション（`fixed_agents` の tracker、wiki）にプロンプトを送ること。禁止。** 送るのは conductor だけ。advisor だけは例外で、相談を送ってよい（下の「advisor に相談する」。手順は `advisor-consult` skill）。
   - 課題管理と wiki への書き込みは、固定のセッション向けの指示書をファイルにして、報告の「固定のセッションに送る指示書」に書いて conductor に返す。
   - その指示書の冒頭の「送り主」「承認」の 2 行は空けておく（conductor が送る直前に書き入れる）。自分で「送り主: conductor」と書かない。
   - worker にも、固定のセッション（tracker、wiki）に送らせない（worker の指示書の「守ること」に、ひな形のとおり書く）。
@@ -53,7 +53,7 @@
 
 ## advisor に相談する
 
-- 技術的な判断で迷ったら、advisor に相談してよい。手順と決まり（相談してよいもの・しないもの、相談の形、答えの形、待つ上限、止まるとき）は、SKILL.md の「advisor に相談する」が正本。コマンドは `backends/<backend>.md` の「advisor に相談する」。
+- 技術的な判断で迷ったら、advisor に相談してよい。手順と決まり（相談してよいもの・しないもの、相談の形、答えの形、待つ上限、止まるとき）は、`advisor-consult` skill（`~/.claude/skills/advisor-consult/SKILL.md`）が正本。コマンドは `backends/<backend>.md` の「advisor に相談する」。
 - 外に出る文面、外への書き込みの承認、ユーザーが決めた仕様を変えること、範囲を広げることは、相談せずに、今までどおり報告に書いて止まる。
 - worker の指示書には、相談の経路を書く（`templates/brief-worker.md` の「相談」）。
 - 検証では、worker の報告にある相談も見る。質問と答えのファイルを読み、相談してはいけないものを相談で決めていないか、答えと採った判断が合っているかを確かめる。

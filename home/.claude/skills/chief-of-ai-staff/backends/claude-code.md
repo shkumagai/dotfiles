@@ -170,6 +170,8 @@ herdr と違い、アプリが決まりを持っている。SKILL.md の手順�
 
 ### advisor に相談する（orchestrator と worker）
 
+`advisor-consult` skill の「相談の形」の手順 3〜4 を、Claude Code デスクトップで行う。
+
 - 生きているか: `ListAgents` で advisor を探す（名前の見分け方は未確認。上の 6.）。
 - 落ち着くのを待つ: `ListAgents` の行が idle になるまで、`SendMessage` の `notify_when_idle: true`（メッセージなし）で待つ。
 - 送る: `SendMessage`（`to` に `ListAgents` の名前、`message` に「相談 <質問の絶対パス> を読んで、答えを <答えの絶対パス> に書いてください。」）。

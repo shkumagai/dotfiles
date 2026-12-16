@@ -40,7 +40,7 @@ task_list:
 #   指示書は conductor と orchestrator のどちらが書いてもよい。プロンプトを送るのは conductor だけ（orchestrator と worker からは禁止）。
 #   指示書の冒頭には「送り主: conductor」「承認: ユーザーが MM/DD HH:MM に承認（…）」の 2 行を書く。無ければ固定のセッションは止まる。
 # advisor: 相談先。プロンプトを送るのは orchestrator と worker だけ（conductor は送らない）。読み取りだけで、答えのファイルにだけ書く。
-#   手順は SKILL.md の「advisor に相談する」。使わないなら、行ごと消してよい。
+#   相談する側の手順は advisor-consult skill、conductor の役目は SKILL.md の「advisor に相談する」。使わないなら、行ごと消してよい。
 #   model: 起動のときに claude に --model で渡すモデル。空なら既定のモデル。
 #   consult_dir: 相談（質問と答えのファイル）を置くディレクトリ。advisor の作業ディレクトリもここにする（答えを書く先が作業ディレクトリの中になり、許可の確認で止まりにくい）。
 #   keep_days: conductor が終業の片付けで、これより古い相談を消す日数。
