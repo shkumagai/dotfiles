@@ -140,16 +140,20 @@ herdr workspace close <workspace_id>
 ```sh
 # 1. advisor が生きているかを見る。一覧に無ければ、送らずに報告に書いて止まる（起動は conductor の役目）
 herdr agent list
+# 2. の前に、待ち始めの時刻（秒）を出して控える。Bash の呼び出しをまたぐと変数は消えるので、出た数字を 5. に書き入れる
+date +%s
 # 2. advisor が落ち着く（idle か done になる）のを待つ。blocked になったら、送らずに報告に書いて止まる
 herdr agent wait advisor --until done --until idle --until blocked --timeout 600000
 # 3. 送る
 herdr agent prompt advisor "相談 <質問の絶対パス> を読んで、答えを <答えの絶対パス> に書いてください。"
-# 4. 送信されたかを確かめる（入力欄に残っていたら、もう一度 agent prompt を送る）
+# 4. 送信されたかを確かめる。送ってから数秒（試験では 3 秒）あけて読み、入力欄（❯ の行）が空で、画面で作業が始まっていれば送信された、とする
+#    入力欄に文が残っていたら、もう一度 agent prompt を送る
 herdr agent read advisor
-# 5. 答えのファイルを待つ。30 秒おきに見て、20 分で諦める（2. で待った分は差し引く）
-for i in $(seq 1 40); do [ -f <答えの絶対パス> ] && break; sleep 30; done; ls -l <答えの絶対パス>
+# 5. 答えのファイルを待つ。30 秒おきに見て、待ち始め（2. の前に控えた秒）から 20 分の締め切りで諦める（2.〜4. で待った分も入る）
+end=$((<待ち始めの秒> + 1200)); while [ "$(date +%s)" -lt "$end" ]; do [ -f <答えの絶対パス> ] && break; sleep 30; done; ls -l <答えの絶対パス> 2>/dev/null || echo "答えなし"
 ```
 
+- 2. が `--timeout` の時間切れで戻ったら、`herdr agent list` で advisor の状態を見直す。`idle` か `done` でなければ、送らずに報告に書いて止まる。時間切れのときは、終了コード 1 で `{"error":{"code":"timeout","message":"timed out waiting for agent status"},"id":"cli:agent:wait"}` が出る（確認済み 2026-12-16 15:00 JST。`--until blocked --timeout 3000` を idle の advisor に対して実行）。
 - 5. は Bash の `run_in_background` で動かしてよい。待っている間、ほかの作業を進めてよい。
 - `agent prompt` が `agent_blocked` を返したら、advisor は確認待ちで止まっている。答えずに、報告に書いて止まる。
 - 1 つの相談につき、`agent prompt` は 1 回だけ（4. で送り直すときを除く）。続けて聞きたいことは、新しい質問のファイル（番号を 1 つ増やした `…-<NN+1>-ask.md`）にする。
