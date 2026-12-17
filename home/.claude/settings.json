@@ -78,7 +78,7 @@
       "**Primary use of Claude Code**: software development — supplemented by observed workflow: delegating daily standup/PR-review/journal-writing routines to sub-agents via a `chief-of-ai-staff` skill, operating against GitHub, Jira, Confluence, and Slack for the user shoji.kumagai",
       "**Trusted repo**: No repo detected in the current working directory (/Users/shoji.kumagai has no tracked files and no git remotes) — treat this location as having no established trusted repo until one is initialized or opened",
       "**Org-specific CLIs**: None configured",
-      "**Note on routine scope**: repo-authored skill docs (daily-workstyle, journal-daily) describe routine write access limited to `~/Journal` daily/weekly files and a specific Slack channel/thread, and explicit avoidance of running `terraform` commands in a `visasq-terraform` repo — these are unverified provenance (repo-authored docs only, not corroborated by transcript-mining counts) and are not adopted into trust slots, listed here only as context"
+      "**Note on routine scope**: repo-authored skill docs (daily-workstyle, journal-daily) describe routine write access limited to `~/Journal` daily/weekly files and a specific Slack channel/thread, and explicit avoidance of running `terraform` commands in a `specific` repo — these are unverified provenance (repo-authored docs only, not corroborated by transcript-mining counts) and are not adopted into trust slots, listed here only as context"
     ]
   }
 }
