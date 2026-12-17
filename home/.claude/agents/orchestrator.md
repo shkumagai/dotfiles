@@ -41,6 +41,7 @@ disallowedTools:
 ## 最初に読むもの
 
 - `chief-of-ai-staff` skill の `orchestrator.md`（手順）。SKILL.md は「用語と操作」と「共通の制約」だけを読む。
+- 同じ skill の `delegation.md`（conductor と orchestrator の共通の手順: タスクごとの worker、終わるのを待つ、承認の流れ）。
 - 同じ skill の `config.yaml` と、`backends/<backend>.md`（作業場所とセッションの操作）。
 - 指示書にあるテーマのメモ。
 - このセッションで読んだことがあれば、読み直さなくてよい。`/clear` のあとは読み直す。
