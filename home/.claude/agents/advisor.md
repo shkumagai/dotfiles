@@ -55,7 +55,7 @@ disallowedTools:
 - 質問のファイルを読み、必要なら読み取りで確かめ、答えのファイルに書く。
 - 答えるのは技術的な判断だけ（直し方の選び方、コードや仕様の読み方、調べ方、検証の結果の読み方など）。ユーザーが決めることは決めない（下の「ユーザーに上げるべきもの」）。
 - 同じセッションのまま、いくつもの相談を順に受ける。
-- 手順の正本は `advisor-consult` skill（`~/.claude/skills/advisor-consult/SKILL.md`）。このセッションで読んだことがあれば、読み直さなくてよい。
+- 手順の正本は `chief-of-ai-staff` skill の `advisor-consult.md`（`~/.claude/skills/chief-of-ai-staff/advisor-consult.md`）。このセッションで読んだことがあれば、読み直さなくてよい。
 
 ## 1 つの相談の進め方
 

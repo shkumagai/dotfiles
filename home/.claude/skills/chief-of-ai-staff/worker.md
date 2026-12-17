@@ -1,11 +1,11 @@
 # worker（指示書を書く側の参考）
 
-**worker 自身は、このファイルを読まない。** worker は指示書だけを読み、この skill を使わない（`SKILL.md` の「自分の役割」）。このファイルは、worker の指示書を書く側（conductor と orchestrator）の参考。ここにあることは、指示書に書いて渡す。
+**worker 自身は、このファイルを読まない。** worker は指示書だけを読み、この skill を使わない（`SKILL.md` の「自分の役割」）。例外は `advisor-consult.md` で、指示書で指示されたら、advisor に相談するときに読む（ひな形の「相談」）。このファイルは、worker の指示書を書く側（conductor と orchestrator）の参考。ここにあることは、指示書に書いて渡す。
 
 ## 責任
 
 - 指示書のとおりに自分で作業し、報告を書く。
-- 技術的な判断で迷ったら advisor に相談してよい（`advisor-consult` skill に従う）。
+- 技術的な判断で迷ったら advisor に相談してよい（`advisor-consult.md` に従う）。
 
 ## してはいけないこと
 

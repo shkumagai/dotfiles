@@ -70,15 +70,15 @@ config の `fixed_agents` に書いた役割の作業は、決まったセッシ
 |---|---|---|---|---|
 | `tracker` | 課題管理への同期（ステータス遷移、説明・担当・コメントの更新など、課題管理への書き込みすべて） | `fixed_agents.tracker.name` | `fixed_agents.tracker.display_name` | `default_cwd` |
 | `wiki` | wiki への記録（ページの作成と更新すべて） | `fixed_agents.wiki.name` | `fixed_agents.wiki.display_name` | `default_cwd` |
-| `advisor` | orchestrator と worker の相談への答え（読み取りだけ。答えのファイルにだけ書く） | `fixed_agents.advisor.name` | `fixed_agents.advisor.display_name` | `fixed_agents.advisor.consult_dir`（相談の置き場所。`advisor-consult` skill の「相談の形」） |
+| `advisor` | orchestrator と worker の相談への答え（読み取りだけ。答えのファイルにだけ書く） | `fixed_agents.advisor.name` | `fixed_agents.advisor.display_name` | `fixed_agents.advisor.consult_dir`（相談の置き場所。`advisor-consult.md` の「相談の形」） |
 
 - **固定のセッション（tracker、wiki）にプロンプトを送るのは conductor だけ。** orchestrator からも、ほかの worker からも、直接送るのは禁止。
   - 指示書は、conductor と orchestrator のどちらが書いてもよい。orchestrator は、固定のセッション向けの指示書をファイルにして、報告の「固定のセッションに送る指示書」に、パスと要点を書いて返す。
   - 理由: 固定のセッションは 1 つしかなく、いくつもの orchestrator が同時に送ると、依頼が混ざる。外への書き込みの前に、必ず conductor（ユーザーへの窓口）を通すためでもある。
 - **例外は advisor。** advisor にプロンプトを送るのは orchestrator と worker だけ。conductor は送らない。advisor から、ほかのセッションへは送らない。
   - 経路は「orchestrator・worker → advisor」の一方向だけ（ユーザーが 2026-12-10 に決めた）。
-  - advisor は外へもリポジトリへも書かないので、conductor を通さなくてよい。混ざる問題の扱いは `advisor-consult` skill の「同時の相談」。
-  - 下の「送り主」「承認」の 2 行は、advisor には要らない（相談のファイルの形は `advisor-consult` skill の「相談の形」）。
+  - advisor は外へもリポジトリへも書かないので、conductor を通さなくてよい。混ざる問題の扱いは `advisor-consult.md` の「同時の相談」。
+  - 下の「送り主」「承認」の 2 行は、advisor には要らない（相談のファイルの形は `advisor-consult.md` の「相談の形」）。
 - 固定のセッション（tracker、wiki）向けの指示書の冒頭には、次の 2 行を必ず書く。conductor が送る直前に書き入れる（orchestrator が書いた指示書では、ここは空けておく）。
   ```
   送り主: conductor
@@ -149,8 +149,8 @@ config の `fixed_agents` に書いた役割の作業は、決まったセッシ
   - conductor が作った作業場所（worker、orchestrator）: ユーザーが閉じてよいと言ってから閉じる。orchestrator は「閉じる基準」に従う。
   - orchestrator が作った worker の作業場所: 何もすることが残っていないことが明らかなら、orchestrator が閉じてよい（条件は `orchestrator.md` の「worker の作業場所を閉じる」）。迷うときは閉じずに、報告の「worker」の表に残して返してくる。conductor は、終業の片付けでそれを挙げる。
   - 固定のセッション（`fixed_agents`。advisor を含む）と、conductor の作業場所は閉じない。
-  - 例外: advisor の文脈が長くなって応答が遅くなったときは、conductor がユーザーに聞いたうえで、閉じて作り直してよい（ユーザーが 2026-12-10 に決めた）。作り直す前に「セッションの一覧を見る」で advisor の状態が「終わった・入力待ち」であること（答えている途中でないこと）を確かめる。作り直しの間に来た相談は、`advisor-consult` skill の「相談する側の決まり」（advisor が動いていない）のとおり止まる。
-- 報告に advisor への相談があれば、相談のファイルと答えのファイルを読み、報告にある判断が答えと合っているか、ユーザーに上げるべきもの（`advisor-consult` skill の「相談してよいもの・しないもの」の「相談しない」）を advisor の答えで進めていないかを確かめる。
+  - 例外: advisor の文脈が長くなって応答が遅くなったときは、conductor がユーザーに聞いたうえで、閉じて作り直してよい（ユーザーが 2026-12-10 に決めた）。作り直す前に「セッションの一覧を見る」で advisor の状態が「終わった・入力待ち」であること（答えている途中でないこと）を確かめる。作り直しの間に来た相談は、`advisor-consult.md` の「相談する側の決まり」（advisor が動いていない）のとおり止まる。
+- 報告に advisor への相談があれば、相談のファイルと答えのファイルを読み、報告にある判断が答えと合っているか、ユーザーに上げるべきもの（`advisor-consult.md` の「相談してよいもの・しないもの」の「相談しない」）を advisor の答えで進めていないかを確かめる。
 
 ## 5. タスクの一覧
 
@@ -170,9 +170,9 @@ config の `fixed_agents` に書いた役割の作業は、決まったセッシ
 
 ## advisor に相談する
 
-advisor への相談の決まり（相談する側）は、`advisor-consult` skill（`~/.claude/skills/advisor-consult/SKILL.md`）に移した。orchestrator と worker は、技術的な判断で迷ったら、その skill に従って相談する。backend でのコマンドは、今までどおり `backends/<backend>.md` の「advisor に相談する」にある。advisor の側の手順は、エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）にある。
+advisor への相談の決まり（相談する側）は、同じディレクトリの `advisor-consult.md` にある。orchestrator と worker は、技術的な判断で迷ったら、そのファイルに従って相談する。backend でのコマンドは、今までどおり `backends/<backend>.md` の「advisor に相談する」にある。advisor の側の手順は、エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）にある。
 
-conductor は相談しない（`advisor-consult` skill を使わない）。conductor の役目は、次のとおり。
+conductor は相談しない（`advisor-consult.md` を使わない）。conductor の役目は、次のとおり。
 
 ### conductor の役目
 

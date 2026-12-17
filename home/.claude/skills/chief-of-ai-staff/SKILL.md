@@ -12,8 +12,8 @@ description: ユーザーから作業を依頼されたときの標準の進め�
 | 自分の状態 | 役割 | 読むもの |
 |---|---|---|
 | ユーザーと直接話している（最初の発言が「指示書 … を読んで」ではない） | **conductor** | この SKILL.md と、同じディレクトリの `conductor.md`、`delegation.md` |
-| 指示書の冒頭に「役割: orchestrator」とある、または `--agent <orchestrator.definition>` で起動した | **orchestrator** | 同じディレクトリの `orchestrator.md` と `delegation.md`（この SKILL.md は「用語と操作」と「共通の制約」だけ読む） |
-| 指示書を受けて動いていて、役割が worker か、書いていない | **worker** | 指示書だけ。この skill は使わない（advisor に相談するときは、`advisor-consult` skill に従う）。さらに委任せず、自分で作業する |
+| 指示書の冒頭に「役割: orchestrator」とある、または `--agent <orchestrator.definition>` で起動した | **orchestrator** | 同じディレクトリの `orchestrator.md`、`delegation.md`、`advisor-consult.md`（この SKILL.md は「用語と操作」と「共通の制約」だけ読む） |
+| 指示書を受けて動いていて、役割が worker か、書いていない | **worker** | 指示書だけ。この skill は使わない。例外は同じディレクトリの `advisor-consult.md` で、指示書で指示されたら、advisor に相談するときに読む。さらに委任せず、自分で作業する |
 | 固定のセッション（`fixed_agents`） | worker（tracker・wiki は書き込み専用。advisor は相談の答えだけを書く） | エージェント定義（`~/.claude/agents/<definition>.md`） |
 
 下の「config.yaml と backend」は、特に断りが無ければ conductor の手順。conductor の手順の続きは `conductor.md` にある。
@@ -42,7 +42,7 @@ description: ユーザーから作業を依頼されたときの標準の進め�
 - **conductor**: ユーザーと話す、ただ 1 つのセッション（これまでの「メインのセッション」）。タスクの一覧を持つ。
 - **orchestrator**: テーマごとに長く生かすセッション。conductor の指示書を受け、worker に指示し、結果を検証して conductor に返す。
 - **worker**: 指示書のとおりに自分で作業し、報告を書くセッション。タスクごとのセッションと、固定のセッション（`fixed_agents`）がある。
-- **advisor**: 固定のセッションの 1 つ。orchestrator と worker が、技術的な判断で迷ったときの相談先。読み取りだけで、相談の答えのファイルにだけ書く（相談する側の決まりは `advisor-consult` skill。conductor の役目は `conductor.md` の「advisor に相談する」）。
+- **advisor**: 固定のセッションの 1 つ。orchestrator と worker が、技術的な判断で迷ったときの相談先。読み取りだけで、相談の答えのファイルにだけ書く（相談する側の決まりは `advisor-consult.md`。conductor の役目は `conductor.md` の「advisor に相談する」）。
 - **委任先のセッション**: orchestrator と worker をまとめた呼び名。
 - **テーマ**: 何日も続く、ひとまとまりの作業（例: 「GCS 移行」「MVP の指標」）。orchestrator は、テーマごとに 1 つ。
 - **タスクの一覧**: セッションをまたいで続く作業の一覧（`task_list.path`）。conductor だけが書く。
@@ -85,8 +85,8 @@ Claude Code の公式の用語とは、次のように対応する。
 |---|---|---|
 | conductor | ユーザーと話す、ただ 1 つのセッション。依頼をどの段に任せるかを決め、指示書を書いて委任し、報告を回収して確かめてからユーザーに伝える。承認を取り次ぎ、タスクの一覧を持つ | `conductor.md` |
 | orchestrator | テーマごとに長く生かすセッション。conductor の指示書を手順に分けて worker に任せ、結果を一次情報で検証して conductor に返す。ユーザーとは話さず、外へは書き込まない | `orchestrator.md` |
-| worker | 指示書のとおりに自分で作業し、報告を書く。worker 自身は指示書だけを読み、この skill を使わない | `worker.md`（指示書を書く側の参考） |
-| advisor（固定のセッション） | orchestrator と worker の相談に、読み取りだけで答え、答えのファイルに書く。答えのファイル以外への書き込み（外にもリポジトリにも）、ほかのセッションへのプロンプトの送信、ユーザーが決めることを決めることはしない | エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）と `advisor-consult` skill |
+| worker | 指示書のとおりに自分で作業し、報告を書く。worker 自身は指示書だけを読み、この skill を使わない（例外は `advisor-consult.md`） | `worker.md`（指示書を書く側の参考） |
+| advisor（固定のセッション） | orchestrator と worker の相談に、読み取りだけで答え、答えのファイルに書く。答えのファイル以外への書き込み（外にもリポジトリにも）、ほかのセッションへのプロンプトの送信、ユーザーが決めることを決めることはしない | エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）と `advisor-consult.md` |
 
 複数の役割にまたがる決まりは、次の 1 か所に置き、ほかからは参照する。
 - conductor と orchestrator が使う共通の手順（タスクごとの worker の起動、終わるのを待つ、承認の流れ）: `delegation.md`。worker は読まない
@@ -94,6 +94,7 @@ Claude Code の公式の用語とは、次のように対応する。
 - 固定のセッションへの送り方と、指示書の冒頭の「送り主」「承認」の 2 行: `conductor.md` の「固定のセッション」
 - 作業場所を閉じる決まり: `conductor.md` の「4. 回収して報告する」（orchestrator が自分の worker を閉じる条件は `orchestrator.md` の「worker の作業場所を閉じる」）
 - 指示書の書き方: `conductor.md` の「1. 指示書を書く」
+- advisor への相談の手順（orchestrator と worker）: `advisor-consult.md`。worker も、指示書で指示されたら、このファイルだけは読む
 
 ## 進め方の方針
 
@@ -122,4 +123,4 @@ Claude Code の公式の用語とは、次のように対応する。
 - 長く生きている orchestrator は、文脈が長くなるほど、1 回の応答が重く・高くなる。テーマのメモを最新にしてから `/clear` を送ると軽くなる。
 - worker を同時に何本も起動すると、費用が一度に増える。orchestrator が同時に動かす worker は、目安 3 本まで。それより多いときは、conductor に理由を書いて返す。
 - 「状態を待つ」の間隔は、作業の長さに合わせる（短い調査で何十分も待たない。長い CI を 1 分おきに見ない）。
-- advisor への相談は、1 回ごとに advisor のモデル（`fixed_agents.advisor.model`）の費用と、待ち時間（落ち着くのを待つ分を含めて最大 20 分。advisor 側の確かめは目安 10 分まで）がかかる。迷っていないことを相談しない（`advisor-consult` skill）。
+- advisor への相談は、1 回ごとに advisor のモデル（`fixed_agents.advisor.model`）の費用と、待ち時間（落ち着くのを待つ分を含めて最大 20 分。advisor 側の確かめは目安 10 分まで）がかかる。迷っていないことを相談しない（`advisor-consult.md`）。

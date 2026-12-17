@@ -34,7 +34,7 @@
 ## 相談
 {advisor を使わせないなら、この節を「advisor に相談しない」の 1 行にする}
 - 技術的な判断（直し方の選び方、読み方に迷ったときなど）で迷ったら、advisor（セッション名: {fixed_agents.advisor.name}）に相談してよい。
-  - `advisor-consult` skill（`~/.claude/skills/advisor-consult/SKILL.md`）に従って相談する。コマンドは `~/.claude/skills/chief-of-ai-staff/backends/{backend}.md` の「advisor に相談する」。chief-of-ai-staff skill のほかの部分は読まなくてよい。
+  - `~/.claude/skills/chief-of-ai-staff/advisor-consult.md` に従って相談する。コマンドは `~/.claude/skills/chief-of-ai-staff/backends/{backend}.md` の「advisor に相談する」。chief-of-ai-staff skill のほかの部分は読まなくてよい。
   - 質問と答えのファイルは、相談の置き場所 `{fixed_agents.advisor.consult_dir の絶対パス}/` に、`<YYYYMMDD-HHMM>-{あなたのセッション名}-<NN>-ask.md`、同じ頭の `-answer.md` で作る（時刻は JST、`<NN>` は 01 から）。質問のファイルは Write ツールで作る。答えのファイルとほかのセッションのファイルは書かない・消さない。
   - あなたのセッション名: {この worker のセッション名}
 - 相談しないもの: 外に出る文面、外への書き込みの承認、ユーザーが決めた仕様を変えること、この指示書の範囲を広げること。報告に書いて止まる。

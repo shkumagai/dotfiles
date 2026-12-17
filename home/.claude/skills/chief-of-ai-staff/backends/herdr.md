@@ -135,7 +135,7 @@ herdr workspace close <workspace_id>
 
 ### advisor に相談する（orchestrator と worker）
 
-`advisor-consult` skill の「相談の形」の手順 3〜4 を、herdr で行う。セッション名は config の `fixed_agents.advisor.name`（今は `advisor`）。
+`advisor-consult.md` の「相談の形」の手順 3〜4 を、herdr で行う。セッション名は config の `fixed_agents.advisor.name`（今は `advisor`）。
 
 ```sh
 # 1. advisor が生きているかを見る。一覧に無ければ、送らずに報告に書いて止まる（起動は conductor の役目）

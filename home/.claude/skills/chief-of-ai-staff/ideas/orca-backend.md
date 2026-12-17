@@ -185,7 +185,7 @@ orca agent list --state blocked --json; orca agent list --state waiting --json
 
 ### advisor に相談する（orchestrator と worker）
 
-相談の決まりは `advisor-consult` skill にある。Orca で送るなら、次の流れになる（個々のコマンドは確認済み。この流れ全体は未確認）。
+相談の決まりは `advisor-consult.md` にある。Orca で送るなら、次の流れになる（個々のコマンドは確認済み。この流れ全体は未確認）。
 
 ```sh
 # 1. advisor が生きているかを見る。tab の名前が advisor の tab の handle を取る
@@ -302,6 +302,7 @@ Orca を見据えて、「今は chief-of-ai-staff の SKILL として定義し�
 ### 済んだこと
 
 - 2026-12-16 に、advisor への相談の決まり（相談してよいもの・しないもの、相談の形、答えの形、相談する側の決まり、同時の相談）を、`advisor-consult` skill に切り出した（このリポジトリのコミット 78eddee）。SKILL.md には conductor の役目と指し先だけを残し、backend ごとのコマンドは `backends/*.md` に残した。
+- 2026-12-17 に、`advisor-consult` skill を、この skill の中のファイル `advisor-consult.md` に戻した（cas の config、backends、`state/advisor/` に頼り単独では使えないため。SKILL.md を役割ごとのファイルに分けたので、切り出した理由も無くなった）。
 
 ### 決まっていない案
 

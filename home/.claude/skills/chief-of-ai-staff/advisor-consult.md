@@ -1,19 +1,16 @@
----
-name: advisor-consult
-description: chief-of-ai-staff の相談先の固定のセッション（advisor）に、技術的な判断を相談する手順。orchestrator と worker が、技術的な判断で迷ったときに使う。conductor は使わない（ユーザーと直接話しているセッションでは呼ばない。advisor の起動や古い相談の片付けなど conductor の役目は chief-of-ai-staff skill にある）。指示書の「advisor-consult skill に従って相談する」という指定を受けて使う。相談してよいもの・しないもの、質問のファイルの置き場所と形、答えの形、待つ上限と止まるとき、同時の相談の扱いをまとめている。送り方・待ち方のコマンドは chief-of-ai-staff の backends/<backend>.md にある。
----
-
 # advisor に相談する
 
-orchestrator と worker が、技術的な判断で迷ったときに、advisor（`fixed_agents.advisor`）に相談する手順。この skill が正本。advisor の側の手順は、エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）にある。backend でのコマンドは `~/.claude/skills/chief-of-ai-staff/backends/<backend>.md` の「advisor に相談する」にある。
+chief-of-ai-staff の相談先の固定のセッション（advisor）に、技術的な判断を相談する手順。orchestrator と worker が、技術的な判断で迷ったときに、指示書の「`advisor-consult.md` に従って相談する」という指定を受けて読む。worker は chief-of-ai-staff のほかのファイルを読まないが、このファイルだけは、指示書で指示されたら読む。conductor は読まない（conductor の役目は `conductor.md` の「advisor に相談する」）。相談してよいもの・しないもの、質問のファイルの置き場所と形、答えの形、待つ上限と止まるとき、同時の相談の扱いをまとめている。送り方・待ち方のコマンドは `backends/<backend>.md` にある。
 
-conductor（ユーザーと直接話しているセッション）は、この skill を使わない。conductor は相談しない。conductor の役目（advisor の起動と作り直し、古い相談の片付け、報告にある相談の確かめ）は、chief-of-ai-staff の SKILL.md の「advisor に相談する」の「conductor の役目」にある。
+orchestrator と worker が、技術的な判断で迷ったときに、advisor（`fixed_agents.advisor`）に相談する手順。このファイルが正本。advisor の側の手順は、エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）にある。backend でのコマンドは `~/.claude/skills/chief-of-ai-staff/backends/<backend>.md` の「advisor に相談する」にある。
+
+conductor（ユーザーと直接話しているセッション）は、このファイルを使わない。conductor は相談しない。conductor の役目（advisor の起動と作り直し、古い相談の片付け、報告にある相談の確かめ）は、chief-of-ai-staff の `conductor.md` の「advisor に相談する」の「conductor の役目」にある。
 
 ## 前提
 
-- config は chief-of-ai-staff skill のもの（`~/.claude/skills/chief-of-ai-staff/config.yaml`）。この skill の `fixed_agents.advisor.*` と `backend` は、そこの値。
+- config は chief-of-ai-staff skill のもの（`~/.claude/skills/chief-of-ai-staff/config.yaml`）。このファイルの `fixed_agents.advisor.*` と `backend` は、そこの値。
 - 「セッションの一覧を見る」は、chief-of-ai-staff の操作の名前。コマンドは `backends/<backend>.md` にある。
-- worker は、chief-of-ai-staff skill を使わない。この skill と、`backends/<backend>.md` の「advisor に相談する」の節だけを読めばよい。
+- worker は、chief-of-ai-staff skill のほかのファイルを使わない。このファイルと、`backends/<backend>.md` の「advisor に相談する」の節だけを読めばよい。
 
 ## 相談してよいもの・しないもの
 
@@ -26,7 +23,7 @@ conductor（ユーザーと直接話しているセッション）は、この s
   - 指示書の範囲を広げること（書き込み先、対象、作業の量）
 - advisor が「ユーザーに上げるべき」と返したら、その件は進めずに、報告の「決めてほしいこと」に書いて止まる。
 - 迷っていないことを、念のために相談しない（advisor の 1 回の答えにも費用と待ち時間がかかる）。
-- advisor の答えは、承認の代わりにならない。上の「相談しない」に当たるものは、advisor に聞かずに、今までどおり報告に書いて止まる（chief-of-ai-staff の SKILL.md の「承認の流れ」）。
+- advisor の答えは、承認の代わりにならない。上の「相談しない」に当たるものは、advisor に聞かずに、今までどおり報告に書いて止まる（chief-of-ai-staff の `delegation.md` の「承認の流れ」）。
 
 ## 相談の形
 
@@ -35,7 +32,7 @@ conductor（ユーザーと直接話しているセッション）は、この s
    - 例: `20261210-1450-gcs-migration-fix-ci-01-ask.md` と `20261210-1450-gcs-migration-fix-ci-01-answer.md`
    - 理由: いくつものセッションの相談が 1 つのディレクトリに集まるので、セッション名と時刻と番号で重ならないようにする。
    - 置き場所は、advisor の作業ディレクトリと同じにしている。advisor が答えを書く先が作業ディレクトリの中になり、許可の確認で止まりにくいため。
-   - 相談する側（orchestrator と worker）は、この置き場所に、自分の質問のファイルだけを書いてよい（指示書の「書き込んでよい先」に書いていなくても、この skill の決まりとして許す）。答えのファイルと、ほかのセッションのファイルは書かない・消さない。
+   - 相談する側（orchestrator と worker）は、この置き場所に、自分の質問のファイルだけを書いてよい（指示書の「書き込んでよい先」に書いていなくても、このファイルの決まりとして許す）。答えのファイルと、ほかのセッションのファイルは書かない・消さない。
 2. 質問のファイルの頭に、次を書く。
    ```
    相談: advisor
