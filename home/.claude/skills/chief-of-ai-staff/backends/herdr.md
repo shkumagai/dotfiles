@@ -58,6 +58,7 @@ echo "$HERDR_WORKSPACE_ID" "$HERDR_TAB_ID" "$HERDR_PANE_ID"
 
 - 自分のまとまり・作業場所は、表示名ではなく、これで見分ける（表示名は重なることがある）。
 - pane を別の workspace に移すと、pane の ID は変わるが、環境変数は古いまま残る（`herdr --skill`）。cas では pane を移さない。
+  - 移せること自体は確認済み（2026-12-17 18:55 JST の試し）。`herdr pane move <pane_id> --new-tab --workspace <ID> --label <表示名> --no-focus` で、agent の名前・セッション ID・会話の文脈はそのまま、pane・tab・workspace の ID は新しくなった。元の tab が最後の tab なら、元の workspace も閉じた。`--new-tab` に `--tab-label` を渡すと usage が出て何もしない。
 
 ### まとまりの一覧を見る
 
@@ -99,7 +100,7 @@ herdr tab rename <tab_id> <最初の作業場所の表示名>
 herdr workspace close <workspace_id>
 ```
 
-- 中の tab、pane、agent もすべて終わる見込み（cas の試しでは未確認。herdr の公式の手順の「閉じる」の扱いから）。確認は出ない（CLI と API の close は、TUI の確認を引き継がない。`herdr --skill`）。
+- 中の tab、pane、agent（blocked のものも）と claude のプロセス、親のシェルまで、すべて終わる。確認は出ず、すぐ `{"type":"ok"}` が返る（確認済み 2026-12-17 18:56 JST。blocked と done の agent が 1 つの tab にいる workspace を閉じ、数秒後に `workspace list`・`agent list`・`ps` から消えていた）。
 - 閉じる前に `herdr tab list --workspace <workspace_id>` で中を見る。`working`・`blocked` の tab があれば閉じない。
 - linked の worktree の workspace があると `workspace_group_close_required` が返ることがある（`herdr --skill`）。そのときは `--group` を足さずに、ユーザーに伝える（cas では未確認）。
 - 閉じてよいのは、conductor がユーザーに聞いたテーマのまとまりだけ。`fixed` と conductor のまとまりは閉じない。
@@ -117,7 +118,7 @@ herdr api snapshot
 
 - `tab list` の各行: `tab_id`、`label`、`agent_status`、`pane_count`、`focused`（確認済み 2026-12-17 の試し）。orchestrator は自分の workspace（`$HERDR_WORKSPACE_ID`）を渡して、配下の worker の様子を 1 回で見る。
 - `pane list --workspace <workspace_id>` にも `tab_id` と `agent_status` が出るが、agent の名前は出ない。名前から引くなら `agent list` を使う。
-- 1 つの tab を分けて agent のいない shell の pane を足しても、tab の `agent_status` は変わらなかった（確認済み）。1 つの tab に agent が 2 つ以上いるときのまとめ方は未確認（cas では 1 つの tab に agent を 1 つだけ置く）。
+- 1 つの tab を分けて agent のいない shell の pane を足しても、tab の `agent_status` は変わらなかった（確認済み）。1 つの tab に agent が 2 つ以上いるときは、workspace と同じく blocked が優先される（blocked + done → `blocked`、blocked + working → `blocked`。確認済み 2026-12-17 18:54 JST）。blocked がいないときの working・done・idle の組み合わせは未確認。cas では 1 つの tab に agent を 1 つだけ置く。
 
 ### 作業場所の表示名を付け直す
 
@@ -214,7 +215,7 @@ herdr tab close <tab_id>
 ```
 
 - 中の pane と agent（claude のプロセスも）が終わる。確認は出ない。workspace と残りの tab の ID はそのまま（確認済み 2026-12-17 の試し）。
-- **workspace の最後の tab を閉じると、workspace も閉じる**（公式ドキュメント。cas の試しでは未確認）。
+- **workspace の最後の tab を閉じると、workspace も閉じる**（確認済み 2026-12-17 18:55 JST。閉じたあと `workspace get` は `workspace_not_found`）。
   - orchestrator は、自分の tab（`orch`）を閉じない。worker の tab を全部閉じても、`orch` が残るのでまとまりは消えない。
   - `fixed` の固定のセッションを作り直すとき、それが最後の tab なら、先に `tab create` で新しい tab を作ってから古い tab を閉じ、そのあとで新しい tab で `agent start` する（agent の名前は生きている agent の中で重ねられないので、古いほうが終わってから起動する）。
   - `tasks` の最後の tab を閉じて `tasks` が消えるのはかまわない。次に要るときに「まとまりを作る」。
