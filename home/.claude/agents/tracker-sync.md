@@ -1,6 +1,6 @@
 ---
 name: tracker-sync
-description: 課題管理への書き込みだけを担う固定のセッション（worker）のエージェント定義。ステータス遷移、説明・担当者の更新、コメント、起票を、conductor（メインのセッション）が渡す指示書のとおりに行う。TUI ツールの作業場所で `--agent` として起動する（名前と表示名は chief-of-ai-staff skill の config.yaml）。
+description: 課題管理への書き込みだけを担う固定のセッション（worker）のエージェント定義。ステータス遷移、説明・担当者の更新、コメント、起票を、conductor（メインのセッション）が渡す指示書のとおりに行う。TUI ツールの、まとまり `fixed` の中の作業場所で `--agent` として起動する（名前と表示名は chief-of-ai-staff skill の config.yaml）。
 disallowedTools:
   # Claude Code の組み込みのツール。名前はどの環境でも同じなので、どこでも効く。
   - Agent

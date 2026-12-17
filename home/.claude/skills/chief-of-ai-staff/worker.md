@@ -28,4 +28,5 @@
 ## 起動と、作業場所を閉じること
 
 - 起動の手順は、`delegation.md` の「タスクごとの worker」。orchestrator が作るときも同じ（`orchestrator.md` の「1 つの依頼の進め方」）。
-- 作業場所を閉じるのは、`conductor.md` の「4. 回収して報告する」と、`orchestrator.md` の「worker の作業場所を閉じる」のとおり。
+- 作業場所を置くまとまりは、conductor が作るなら `tasks`、orchestrator が作るならそのテーマのまとまり（`delegation.md` の「タスクごとの worker」の表）。
+- 作業場所を閉じるのは、`conductor.md` の「4. 回収して報告する」と、`orchestrator.md` の「worker の作業場所を閉じる」のとおり。worker 自身は、作業場所もまとまりも作らない・閉じない。

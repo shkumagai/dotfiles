@@ -5,7 +5,7 @@
 - 今は、conductor も orchestrator も worker も、エージェントは claude（Claude Code）だけを使う。
 - このファイルは、将来 codex など別のエージェントを併用するときに読む設計メモ。手順として読ませるものではない。
 - 何が・どこに・どう書いてあるかを、軸ごとに整理する。ほかのエージェントでの値は調べていない。すべて「未確認」とし、推測で書かない。
-- 用語（エージェント、セッション、conductor、orchestrator、worker、セッション名、作業場所、backend）は SKILL.md の「用語と操作」に従う。
+- 用語（エージェント、セッション、conductor、orchestrator、worker、セッション名、作業場所、まとまり、backend）は SKILL.md の「用語と操作」に従う。
 - 「今の置き場所」の列は 2026-11-27 時点（2 層のころ）のもの。3 層にしたあとの置き場所は、下の表の注に足した。
 
 ## エージェントによって違うもの
@@ -39,7 +39,7 @@
 - **エージェントごとのファイルに分ける**
   - backends/ と同じように、`agent-kinds/<kind>.md` と `agent-kinds/TEMPLATE.md` を作る。
   - 上の表の軸を TEMPLATE.md の欄にし、kind ごとに値と、確かめたコマンドを書く。
-  - backends/<backend>.md には、作業場所の操作だけを残す。kind に依る引数（claude の `--agent` など）は、agent-kinds/<kind>.md に移す。
+  - backends/<backend>.md には、まとまりと作業場所の操作だけを残す。kind に依る引数（claude の `--agent` など）は、agent-kinds/<kind>.md に移す。
 - **config に kind を持たせる**
   - 既定の kind（例: `default_agent_kind: claude`）を足す。
   - 役割ごとの kind（例: `fixed_agents.<役割>.kind`）を足す。`definition` は Claude Code のエージェント定義なので、kind ごとに意味が変わる。kind に合わせた名前のキーにするか、agent-kinds/<kind>.md で読み替えを書く。
