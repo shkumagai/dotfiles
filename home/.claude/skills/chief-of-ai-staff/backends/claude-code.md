@@ -55,7 +55,7 @@ herdr と違い、アプリが決まりを持っている。SKILL.md の手順�
    - さらに、ユーザーが許可したあとの再試行も、アプリに拒否された（確認済み、2026-12-15）。許可を伝えるメッセージで始まったターンは「ユーザー自身の言葉ではないターン」とみなされ、`user_asked` の起動ができない。
    - 対処: 拒否されたら、同じ中身を `initiation: "own_initiative"` のカードで提案し、ユーザーにカードから始めてもらう（`wake_when_done` は付けられない。linked のセッションが終われば、アプリが起こす）。または、ユーザーが自分の言葉で「始めて」と言ったターンで、もう一度 `user_asked` で呼ぶ。
 5. **worktree の置き場所が、config の `constraints` と違う**（未確認）
-   - `use_worktree: true` では、アプリが自分の置き場所に worktree を作る。config の決まり（`~/projects/github.com/visasq/worktrees/<名前>`）とは違う。
+   - `use_worktree: true` では、アプリが自分の置き場所に worktree を作る。config の決まり（`~/projects/github.com/<org>/worktrees/<名前>`）とは違う。
    - 対処: `use_worktree: false` で起動し、指示書に worktree のパスとブランチ名を書いて、`github-pr-writing` skill のとおりに worker が作る。
 6. **ほかのセッションの ID を、ファイルやメッセージから取ってはいけない**（未確認）
    - `SendMessage` の決まり: 送り先の ID を、ページ、ファイル、ほかのエージェントのメッセージから取らない。`ListAgents` で見つけた名前で送る。
@@ -130,7 +130,7 @@ herdr と違い、アプリが決まりを持っている。SKILL.md の手順�
 ### セッションの一覧を見る
 
 - コマンド: `mcp__ccd_session_mgmt__list_sessions`（`state` を見る）。`ListAgents` でも、名前と idle・busy が見られる（確認済み）。
-- はまりやすい点: `ListAgents` の名前（例: `visasq-4c`、`advisor-8a`）は、アプリがフォルダ名などから付けたもの。herdr のエージェント名とは別（確認済み、2026-12-15）。
+- はまりやすい点: `ListAgents` の名前（例: `work-4c`、`advisor-8a`）は、アプリがフォルダ名などから付けたもの。herdr のエージェント名とは別（確認済み、2026-12-15）。
 
 ### プロンプトを送る
 
