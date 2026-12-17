@@ -20,7 +20,7 @@ SKILL.md の操作を、herdr でどう行うか。SKILL.md の用語との対�
 | 状態「確認待ち」 | `blocked` |
 | まとまりの状態 | `workspace list` の `agent_status`。中の agent をまとめたもの（blocked が 1 つでもあれば `blocked`） |
 
-herdr での置き方（SKILL.md の「まとまり」の 4 種類）:
+herdr での置き方（SKILL.md の「用語と操作」にある、まとまりの 4 種類）:
 
 | まとまり（workspace の label） | 中の作業場所（tab の label） | セッション名（agent の名前） |
 |---|---|---|
