@@ -312,6 +312,62 @@ Orca を見据えて、「今は chief-of-ai-staff の SKILL として定義し�
 - **worktree の置き場所の決まりの正本を `github-pr-writing` に寄せるか。** 同じ置き場所が config の `constraints` と github-pr-writing の config の 2 か所にある。config には「github-pr-writing に従う」だけを残す案。
 - 移すときの進め方の案: 1 回に動かすのは 1 つの節（または 1 つの決まり）まで。1 回ごとにコミットし、herdr で 1 往復を通してから次へ進む。移したら、指し先の切れを grep で確かめる。生きている固定のセッションと orchestrator は古い版で動き続けるので、作り直すか読み直させる。
 
+## 概念の比較から見た herdr backend との差（2026-12-17）
+
+herdr（v0.9.5 の公式ドキュメント）と Orca（v1.4.311 のドキュメント）の構成要素を並べて比べ直し、backend の差をどう定義できるかを整理した。まだ決めたことではなく、再検討するときの出発点。
+
+### 要点
+
+- この skill の「作業場所」は、「セッションを置いて見分ける入れ物」と「git の作業を隔てる worktree」の 2 つを兼ねている。herdr ではこの 2 つは別々で、Orca では git のプロジェクトだと 1 つにくっついている。
+- だから、backend の差は「作業場所を作る」と「作業場所を閉じる」に集まる。ほかの操作は、ほぼ言い換えで済む見込み。
+- herdr にも worktree の workspace がある（`herdr worktree create`。git の worktree を作って workspace として開き、元のリポジトリの workspace とまとめて並べる）。上の「Orca とは（短く）」の「herdr の workspace はただの入れ物」は、今の使い方の話で、herdr の機能としては worktree を持たせることもできる。
+
+### 構成要素の対応
+
+| 役目 | herdr | Orca |
+|---|---|---|
+| 端末を生かし続ける | session（永続する server の名前空間。client を外しても動く。server を止めると pane のプロセスは終わり、レイアウトと作業ディレクトリは戻る） | daemon（アプリを閉じても動かし続ける。マシンの再起動で終わる） |
+| リポジトリのまとまり | worktree の workspace を、元のリポジトリの workspace とまとめる | project |
+| 作業の単位 | workspace（リポジトリ・作業・調査ごとの入れ物。worktree は任意） | workspace（git なら worktree とブランチそのもの。それ以外は folder workspace） |
+| 見る目的ごとの束 | tab（workspace の中のレイアウト） | pane（tab group。分割で並べる） |
+| 中身 1 つ | pane（実際の端末） | tab（terminal・editor・browser・diff・PR） |
+| エージェント | agent（`agent start` で付けた名前か pane ID で名指し） | agent session（handle で名指し。名前では引けない） |
+| 作業場所を消すと | `workspace close` は herdr の状態だけ閉じる。checkout は `worktree remove`、ブランチは消さない | worktree のディレクトリとブランチも消える（確認あり） |
+
+### SKILL.md の言葉との対応
+
+| SKILL.md の言葉 | herdr backend（今） | Orca backend の候補 |
+|---|---|---|
+| 作業場所（入れ物） | workspace（`default_cwd` に何個でも作れる） | 案 A: workspace ／ 案 B: folder workspace の中の tab |
+| git の worktree を用意する（任意の操作） | 作業場所とは別。worker が作る（`herdr worktree create` でも作れる） | 案 A: 作業場所を作ることそのもの ／ 案 B: 別の操作 |
+| 起動先 | root pane の ID | terminal の handle |
+| セッション名 | `agent start <name>` の名前で直接名指し | 名前の仕組みが無い。tab の名前 → handle → `paneKey` と、送るたびに引き直す |
+| 状態 | working ／ blocked ／ done・idle | working ／ blocked・waiting ／ done |
+| 再起動のあと | server を止めるとプロセスは終わる | handle が変わる。プロセスは daemon が持ち続ける |
+| 作業場所を閉じる | git に触らない | 案 A: worktree とブランチも消える |
+
+### 定義のしかたの候補
+
+- **案 A（1 セッション = 1 workspace。Orca の作りに寄せる）**: 調査・固定のセッション・orchestrator は `default_cwd` の folder workspace、PR を作る worker は worktree の workspace。
+  - 閉じるとブランチが消えるので、共通の制約「マージされていないブランチは削除しない」とぶつかる。backend に「閉じる前にマージ済みかを確かめる」か「ブランチを残す設定にする」手順が要る。
+  - worktree の置き場所が config の `constraints` と合わない。同じフォルダに folder workspace を何個も作れるかは未確認。
+- **案 B（1 セッション = 1 tab。今の herdr の使い方に寄せる）**: `default_cwd` の folder workspace を 1 つ作り、その中にセッションごとの tab を並べる。worktree は今どおり worker が `github-pr-writing` で作る。
+  - 今の herdr にいちばん近い。ただし Orca の tab は herdr の pane と同じ「中身 1 つ」の層で、セッションのまとまりが見えにくく、Orca の作りから外れる。
+- **案 C（役割で分ける。2026-12-17 に新しく考えた案）**: SKILL.md の「作業場所を作る」に、入力「ブランチ（任意）」を足す。
+  - ブランチがあれば worktree の workspace（herdr は `herdr worktree create`、Orca は `orca worktree create`）。無ければ入れ物（herdr は `herdr workspace create`、Orca は folder workspace の中の tab）。
+  - herdr にも worktree の workspace があるので、2 つの backend を同じ言葉で書ける。SKILL.md 側の差は入力 1 つだけ。
+  - herdr 側も、今の運用（worktree は worker が作る）から少し変わる。閉じるときのブランチの扱い（herdr は git に触らない、Orca は消える）は backend ごとに書き分けが要る。
+- 2026-12-17 の時点で推すなら案 C。ただし 12/16 の「移行しない」の理由のうち、workspace の扱い・権限・名指しの 3 つは、この整理でもまだ効く。
+
+### 概念の比較からは出てこない差
+
+backend に書く必要があるが、構成要素の比較では見えない差。詳しくは上の「移行のコストが大きい・ぶつかる点」。
+
+- 権限: Orca の既定は claude を `--dangerously-skip-permissions` で起動する。確認待ちを conductor に上げる流れの前提が崩れる。
+- `--agent` の渡し方: `agent launch` では渡せず、`terminal create --command` になる（起動の形が 2 通り）。
+- Orca の orchestration: coordinator と worker の仕組みが 3 層とぶつかる。使わないと backend に明記する必要がある。
+- `~/.claude/settings.json` への hook の書き込みと、作業場所を消すと会話の履歴を消しうる設定: 日報や振り返りの材料に関わる。
+
 ## 出典
 
 Orca のドキュメントとソース（タグ v1.4.311）:
@@ -323,3 +379,7 @@ Orca のドキュメントとソース（タグ v1.4.311）:
 - 言葉が混ざる点: https://github.com/stablyai/orca/blob/v1.4.311/docs/site/content/docs/migrate-from-conductor.mdx
 - ソース: https://github.com/stablyai/orca/blob/v1.4.311/src/cli/specs/agent-launch.ts 、https://github.com/stablyai/orca/blob/v1.4.311/src/cli/specs/terminal-send.ts 、https://github.com/stablyai/orca/blob/v1.4.311/src/main/claude/hooks/hook-settings.ts
 - Orca 同梱の skill: https://github.com/stablyai/orca/blob/v1.4.311/skills/orca-cli/SKILL.md 、https://github.com/stablyai/orca/blob/v1.4.311/skills/orchestration/SKILL.md
+
+herdr の公式ドキュメント（v0.9.5。「概念の比較から見た herdr backend との差」で使った）:
+
+- https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/concepts.mdx 、https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/cli-reference.mdx 、https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/session-state.mdx
