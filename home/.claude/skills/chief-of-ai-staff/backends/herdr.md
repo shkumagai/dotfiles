@@ -27,7 +27,7 @@ herdr での置き方（SKILL.md の「用語と操作」にある、まとま�
 | テーマ: `<orchestrator.display_prefix><theme>` | `orch`（orchestrator）、`<task>`（その orchestrator の worker） | `<orchestrator.display_prefix><theme>`、`<theme>-<task>` |
 | `groups.tasks_display_name` | `<task>`（conductor が直接任せる worker） | `<task>` |
 | `groups.fixed_display_name` | `fixed_agents.<役割>.display_name` | `fixed_agents.<役割>.name` |
-| `self_display_name` | conductor 自身 | conductor は `agent start` で起動しないので、agent の名前が無いことがある（未確認） |
+| `self_display_name` | conductor 自身 | 無い。conductor は `agent start` で起動しないので、`agent list` の `name` は `null`（確認済み 2026-12-17 17:25 JST） |
 
 - agent の名前は、herdr の中ですべての workspace を通して重ねられない（生きている agent の中で一意）。tab の label は、workspace ごとに重なってよい。
 
