@@ -11,8 +11,8 @@ description: ユーザーから作業を依頼されたときの標準の進め�
 
 | 自分の状態 | 役割 | 読むもの |
 |---|---|---|
-| ユーザーと直接話している（最初の発言が「指示書 … を読んで」ではない） | **conductor** | この SKILL.md と、同じディレクトリの `conductor.md` |
-| 指示書の冒頭に「役割: orchestrator」とある、または `--agent <orchestrator.definition>` で起動した | **orchestrator** | 同じディレクトリの `orchestrator.md`（この SKILL.md は「用語と操作」と「共通の制約」だけ読む） |
+| ユーザーと直接話している（最初の発言が「指示書 … を読んで」ではない） | **conductor** | この SKILL.md と、同じディレクトリの `conductor.md`、`delegation.md` |
+| 指示書の冒頭に「役割: orchestrator」とある、または `--agent <orchestrator.definition>` で起動した | **orchestrator** | 同じディレクトリの `orchestrator.md` と `delegation.md`（この SKILL.md は「用語と操作」と「共通の制約」だけ読む） |
 | 指示書を受けて動いていて、役割が worker か、書いていない | **worker** | 指示書だけ。この skill は使わない（advisor に相談するときは、`advisor-consult` skill に従う）。さらに委任せず、自分で作業する |
 | 固定のセッション（`fixed_agents`） | worker（tracker・wiki は書き込み専用。advisor は相談の答えだけを書く） | エージェント定義（`~/.claude/agents/<definition>.md`） |
 
@@ -57,7 +57,7 @@ description: ユーザーから作業を依頼されたときの標準の進め�
 Claude Code の公式の用語とは、次のように対応する。
 - 委任先のセッションは、公式の用語では、それぞれ独立したセッションにあたる。会話の履歴も transcript も別になる。
 - 公式の「サブエージェント」は、Agent ツールで 1 つのセッションの中に作る、別の文脈のこと。この skill では「サブエージェント（Agent ツール）」と書く。
-- サブエージェント（Agent ツール）は、どの役割も使わない。理由は `conductor.md` の「進め方の基本」にある。
+- サブエージェント（Agent ツール）は、どの役割も使わない。理由は下の「進め方の方針」にある。
 - 公式の「エージェント定義」は、`~/.claude/agents/*.md` に置く役割の定義のこと。`--agent` で読ませて起動する。orchestrator と固定のセッションで使う。
 - サブエージェントとエージェント定義の「エージェント」は公式の用語で、この skill の「エージェント」（ツールの種類）とは別。
 - 根拠: https://code.claude.com/docs/en/sub-agents 、https://code.claude.com/docs/en/sessions
@@ -89,10 +89,17 @@ Claude Code の公式の用語とは、次のように対応する。
 | advisor（固定のセッション） | orchestrator と worker の相談に、読み取りだけで答え、答えのファイルに書く。答えのファイル以外への書き込み（外にもリポジトリにも）、ほかのセッションへのプロンプトの送信、ユーザーが決めることを決めることはしない | エージェント定義（`~/.claude/agents/<fixed_agents.advisor.definition>.md`）と `advisor-consult` skill |
 
 複数の役割にまたがる決まりは、次の 1 か所に置き、ほかからは参照する。
-- 承認の流れ（worker → orchestrator → conductor → ユーザー）: `conductor.md` の「承認の流れ」
+- conductor と orchestrator が使う共通の手順（タスクごとの worker の起動、終わるのを待つ、承認の流れ）: `delegation.md`。worker は読まない
+- 承認の流れ（worker → orchestrator → conductor → ユーザー）: `delegation.md` の「承認の流れ」
 - 固定のセッションへの送り方と、指示書の冒頭の「送り主」「承認」の 2 行: `conductor.md` の「固定のセッション」
 - 作業場所を閉じる決まり: `conductor.md` の「4. 回収して報告する」（orchestrator が自分の worker を閉じる条件は `orchestrator.md` の「worker の作業場所を閉じる」）
 - 指示書の書き方: `conductor.md` の「1. 指示書を書く」
+
+## 進め方の方針
+
+委任先のセッションは、作業場所ごとにエージェントを起動して、別のセッションとして始める。サブエージェント（Agent ツール）は使わない。
+- 理由: ユーザーが TUI ツール上で、何が動いているかを一目で見られるようにするため。あとから個別に再開もできる。
+- 操作で迷ったら、backend のファイルの「困ったときの参照」を見る。
 
 ## 共通の制約（指示書の「守ること」に入れる）
 

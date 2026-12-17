@@ -37,7 +37,7 @@ SKILL.md の操作を、Claude Code デスクトップアプリ（Code タブ）
 
 ## この skill の手順と合わないところ（先に読む）
 
-herdr と違い、アプリが決まりを持っている。この skill の手順（conductor.md、orchestrator.md）をそのまま当てはめると、次のところでぶつかる。
+herdr と違い、アプリが決まりを持っている。この skill の手順（conductor.md、orchestrator.md、delegation.md）をそのまま当てはめると、次のところでぶつかる。
 
 1. **エージェント定義（`--agent`）を渡せない**（未確認）
    - `start_session` に、claude の引数を渡す欄が無い。orchestrator と固定のセッション（tracker、wiki、advisor）を、`--agent <definition>` で起動できない。

@@ -22,10 +22,10 @@
 - 「守ること」: 書き込んでよい先を 1 つずつ。固定のセッションへの送信の禁止。`SKILL.md` の「共通の制約」と、config の `constraints`。対象のリポジトリの CLAUDE.md の禁止事項。
   - orchestrator は、conductor の指示書で許された書き込みより広い許可を、worker に与えない（`orchestrator.md` の「してはいけないこと」）。
 - 「相談」: advisor への相談の経路。使わせないなら「advisor に相談しない」の 1 行にする。
-- 「やること」: 決めてほしいことや外に出る文面が出たら、推測で進めず、報告に書いて止まる（`conductor.md` の「承認の流れ」）。
+- 「やること」: 決めてほしいことや外に出る文面が出たら、推測で進めず、報告に書いて止まる（`delegation.md` の「承認の流れ」）。
 - 「報告」: 報告のパスと、ひな形の「報告」の項目。
 
 ## 起動と、作業場所を閉じること
 
-- 起動の手順は、`conductor.md` の「タスクごとの worker」。orchestrator が作るときも同じ（`orchestrator.md` の「1 つの依頼の進め方」）。
+- 起動の手順は、`delegation.md` の「タスクごとの worker」。orchestrator が作るときも同じ（`orchestrator.md` の「1 つの依頼の進め方」）。
 - 作業場所を閉じるのは、`conductor.md` の「4. 回収して報告する」と、`orchestrator.md` の「worker の作業場所を閉じる」のとおり。

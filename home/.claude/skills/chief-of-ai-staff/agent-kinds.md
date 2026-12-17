@@ -14,7 +14,7 @@
 
 | 軸 | Claude Code での今の値 | 今の置き場所 | ほかのエージェント |
 |---|---|---|---|
-| 起動のコマンドと引数 | herdr の `agent start <セッション名> --kind claude --pane <pane_id>`。claude に渡す引数は `--` のあとに書く | backends/herdr.md「エージェントを起動する」、SKILL.md「操作」の表、conductor.md「タスクごとの worker」の手順 2 | 未確認 |
+| 起動のコマンドと引数 | herdr の `agent start <セッション名> --kind claude --pane <pane_id>`。claude に渡す引数は `--` のあとに書く | backends/herdr.md「エージェントを起動する」、SKILL.md「操作」の表、delegation.md「タスクごとの worker」の手順 2 | 未確認 |
 | 入力を受け付けられるようになったことの判定 | herdr の `agent start` が、入力を受け付けられるようになるまで待って返す（`--timeout`） | backends/herdr.md「エージェントを起動する」 | 未確認 |
 | 起動時に出る確認の画面 | 信頼済みでないディレクトリで、フォルダを信頼するかの確認で止まる | backends/herdr.md「エージェントを起動する」 | 未確認 |
 | 役割の定義の渡し方 | エージェント定義 `~/.claude/agents/<definition>.md` を `--agent` で渡す。困るときは `--append-system-prompt-file` に切り替える | conductor.md「固定のセッション」、config の `fixed_agents.<役割>.definition`、`~/.claude/agents/tracker-sync.md`・`wiki-writer.md`・`advisor.md`（advisor は 2026-12-10 に追加） | 未確認 |
@@ -25,9 +25,9 @@
 | 外部サービスへの接続 | claude.ai のコネクタの MCP（`mcp__claude_ai_*`）。固定のセッションは Atlassian の MCP で Jira・Confluence に書く | `~/.claude/agents/*.md` の `disallowedTools`、サービスごとの skill（jira-writing、confluence-writing のツール名） | 未確認 |
 | セッション ID の取り方と再開のコマンド | herdr の `agent list` の `agent_session.value` がセッション ID（`agent` が kind）。再開は `claude --resume <ID>` | どのファイルにも書いていない（grep で該当なし）。`agent_session` は `herdr agent list` の出力で確かめた | 未確認 |
 | 状態（作業中・入力待ち・確認待ち）の伝わり方 | herdr が入れた hook `~/.claude/hooks/herdr-agent-state.sh` を、`~/.claude/settings.json` の `SessionStart` から呼ぶ | `~/.claude/settings.json` の `hooks`。skill の中には書いていない | 未確認 |
-| 許可の確認・権限のモード | `~/.claude/settings.json` の `permissions.defaultMode: auto` と `deny`・`ask`。許可の確認で止まると herdr の状態が `blocked` になる | `~/.claude/settings.json`、SKILL.md「用語と操作」の「状態」、conductor.md「3. 終わるのを待つ」、backends/herdr.md「状態を待つ」、`~/.claude/agents/*.md`「守ること」 | 未確認 |
+| 許可の確認・権限のモード | `~/.claude/settings.json` の `permissions.defaultMode: auto` と `deny`・`ask`。許可の確認で止まると herdr の状態が `blocked` になる | `~/.claude/settings.json`、SKILL.md「用語と操作」の「状態」、delegation.md「終わるのを待つ」、backends/herdr.md「状態を待つ」、`~/.claude/agents/*.md`「守ること」 | 未確認 |
 | プロンプトの送り方と文脈の消し方 | herdr の `agent prompt` で送る。文脈を消すときは `/clear` を送る | backends/herdr.md「プロンプトを送る」、conductor.md「固定のセッション」 | 未確認 |
-| 使わない内蔵の委任の仕組み | サブエージェント（Agent ツール）と Workflow | SKILL.md「用語と操作」、conductor.md「進め方の基本」、`~/.claude/agents/*.md` の `disallowedTools`、`~/.claude/CLAUDE.md` の terraform の決まり | 未確認 |
+| 使わない内蔵の委任の仕組み | サブエージェント（Agent ツール）と Workflow | SKILL.md「用語と操作」「進め方の方針」、`~/.claude/agents/*.md` の `disallowedTools`、`~/.claude/CLAUDE.md` の terraform の決まり | 未確認 |
 | メインのセッションに chief-of-ai-staff を読ませる方法 | `~/.claude/CLAUDE.md` の「作業の進め方」で skill を指す。skill の description にも「依頼された作業全般で使う」とある | `~/.claude/CLAUDE.md`、SKILL.md の frontmatter | 未確認 |
 | 一時ファイルの置き場所 | Claude Code のスクラッチパッド（指示書と報告を置く） | conductor.md「1. 指示書を書く」、`~/.claude/agents/*.md`「守ること」 | 未確認 |
 | 応答の言語とコミットの署名 | `~/.claude/settings.json` の `language: Japanese` と `attribution.commit` | `~/.claude/settings.json` | 未確認 |

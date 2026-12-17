@@ -1,6 +1,6 @@
 # chief-of-ai-staff skill の設定のひな形。
 # このファイルを同じディレクトリに config.yaml としてコピーし、自分の値に書き換える。
-# 手順は SKILL.md と、役割ごとのファイル（conductor.md、orchestrator.md、worker.md）にある。ここには、人や環境によって変わる値だけを置く。
+# 手順は SKILL.md と、役割ごとのファイル（conductor.md、orchestrator.md、worker.md）と、conductor と orchestrator の共通の手順（delegation.md）にある。ここには、人や環境によって変わる値だけを置く。
 
 # 委任先のセッションを動かす TUI ツール。
 # この skill のディレクトリの backends/<backend>.md に、そのツールでの操作の手順がある。

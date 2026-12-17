@@ -2,7 +2,7 @@
 
 `chief-of-ai-staff` skill の 3 層のうち、orchestrator の手順。conductor の指示書を受けて動く。
 用語と操作、共通の制約は、同じディレクトリの `SKILL.md` の「用語と操作」「共通の制約」に従う。backend の操作は `backends/<backend>.md` にある（`config.yaml` の `backend`）。
-承認の流れは `conductor.md` の「承認の流れ」、worker の起動と待ち方は `conductor.md` の「タスクごとの worker」「3. 終わるのを待つ」にある。worker の指示書に入れることは `worker.md` にまとめてある。
+承認の流れ、worker の起動と待ち方は、conductor と共通の手順として `delegation.md` の「承認の流れ」「タスクごとの worker」「終わるのを待つ」にある。worker の指示書に入れることは `worker.md` にまとめてある。
 
 ## 役割
 
@@ -41,9 +41,9 @@
    - 置き場所は、自分のスクラッチパッド（`<theme>-<task>-brief.md`。報告は `<theme>-<task>.md`）。
    - 背景には、テーマの文脈のうち、その作業に要るものだけを書く。worker はこのセッションの文脈を知らない。
 4. **起動する**
-   - `conductor.md` の「タスクごとの worker」の手順で。セッション名と表示名は `<theme>-<task>`（backend の名前の制限に収める）。
+   - `delegation.md` の「タスクごとの worker」の手順で。セッション名と表示名は `<theme>-<task>`（backend の名前の制限に収める）。
 5. **待つ**
-   - `conductor.md` の「3. 終わるのを待つ」と同じ。Bash の `run_in_background` で待ち、待っている間に報告ファイルを書かない。
+   - `delegation.md` の「終わるのを待つ」と同じ。Bash の `run_in_background` で待ち、待っている間に報告ファイルを書かない。
    - worker が「確認待ち」（許可の確認）になったら、自分で答えない。「出力を読む」で中身を写し、報告の「止まっているもの」に書いて conductor に返す。
 6. **検証する**（下の「検証する」）
    - 足りなければ、同じ worker に直しの指示書を送る（報告のパスは新しくする: `<theme>-<task>-r2.md`）。直しの往復は 2 回までを目安にし、それでも直らなければ、理由を書いて conductor に返す。
