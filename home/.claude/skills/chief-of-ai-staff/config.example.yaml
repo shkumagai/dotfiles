@@ -7,16 +7,25 @@
 # 使いたいツールのファイルが無ければ、backends/TEMPLATE.md をもとに作る。
 backend: herdr
 
-# conductor（ユーザーと話すメインのセッション。自分）の作業場所の表示名。
-# 起動直後に、自分の作業場所がこの表示名になっているかを確かめる。
+# conductor（ユーザーと話すメインのセッション。自分）のまとまりの表示名。
+# 起動直後に、自分のまとまりがこの表示名になっているかを確かめる（conductor.md の「固定のセッション」）。
 self_display_name: chief-of-ai-staff
+
+# まとまり（作業場所をいくつか入れる入れ物。herdr では workspace）の表示名。
+# テーマのまとまりの表示名は <orchestrator.display_prefix><theme>。ここには、それ以外の 2 つを書く。
+#   tasks_display_name: conductor が直接任せる worker（タスクごと、routines）の作業場所を入れるまとまり
+#   fixed_display_name: 固定のセッション（fixed_agents）の作業場所を入れるまとまり。conductor は閉じない
+groups:
+  tasks_display_name: tasks
+  fixed_display_name: fixed
 
 # 固定のセッションと、cwd を指定しないタスクの既定の作業ディレクトリ。
 default_cwd: ~/projects
 
 # orchestrator（テーマごとに長く生かし、worker を指示して結果を検証するセッション）。
 #   definition:     エージェント定義の名前。~/.claude/agents/<definition>.md を用意し、--agent に渡す
-#   display_prefix: セッション名と表示名の頭に付ける文字。<display_prefix><theme> にする（例: orch-gcs-migration）。
+#   display_prefix: orchestrator のセッション名と、テーマのまとまりの表示名の頭に付ける文字。<display_prefix><theme> にする（例: orch-gcs-migration）。
+#                   orchestrator の作業場所の表示名は orch（テーマのまとまりの中の、最初の作業場所）。
 #                   backend の名前の制限（herdr は [a-z][a-z0-9_-]{0,31}）に収まるよう、短くする
 #   themes_dir:     テーマのメモ（<theme>.md）を置くディレクトリ。orchestrator が依頼をまたいで書く
 #   max_alive:      同時に生かしておく orchestrator の数の上限。超えそうなら、閉じる候補をユーザーに挙げる
@@ -45,7 +54,7 @@ task_list:
 #   consult_dir: 相談（質問と答えのファイル）を置くディレクトリ。advisor の作業ディレクトリもここにする（答えを書く先が作業ディレクトリの中になり、許可の確認で止まりにくい）。
 #   keep_days: conductor が終業の片付けで、これより古い相談を消す日数。
 #   name:         セッション名（「エージェントを起動する」「プロンプトを送る」で使う名前）
-#   display_name: 作業場所の表示名
+#   display_name: 作業場所の表示名（まとまり fixed の中での名前）
 #   definition:   エージェント定義の名前。~/.claude/agents/<definition>.md を用意し、--agent に渡す
 #   default_service: 指示書でサービスを指定しないときに書くサービス。services のキーのどれか
 #   services:     サービス → そのサービスに書く手順をまとめた skill の名前。
@@ -76,8 +85,8 @@ fixed_agents:
     consult_dir: ~/.claude/skills/chief-of-ai-staff/state/advisor   # 相談（質問と答えのファイル）の置き場所。advisor の作業ディレクトリもここにする
     keep_days: 7   # conductor が終業の片付けで、これより古い相談を消す
 
-# 固定のセッションの、以前の表示名。
-# 自分の作業場所にこれらや fixed_agents の表示名が付いていたら、self_display_name に付け直す。
+# 固定のセッションの、以前の表示名（固定のセッションごとにまとまりを作っていたころの名前を含む）。
+# 自分のまとまりや作業場所に、これらや fixed_agents の表示名、groups の表示名が付いていたら、self_display_name に付け直す。
 # 無ければ空のリストでよい。
 legacy_display_names: []
 
@@ -96,7 +105,7 @@ constraints:
 # orchestrator は通さない。
 #   fixed:         true なら fixed_agents のどれかに任せる。false ならタスクごとの worker を作り、
 #                  終わってユーザーが確かめたら閉じる
-#   name_example:  タスクごとのセッションの名前・表示名の例
+#   name_example:  タスクごとのセッションの名前・表示名の例（作業場所は、まとまり tasks の中に作る）
 #   prompt:        渡す文。{date} は YYYY-MM-DD、{report} は報告の絶対パスに置き換える
 # 無ければ空のリストでよい。
 routines:
