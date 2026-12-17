@@ -20,7 +20,7 @@ SKILL.md の操作を、herdr でどう行うか。SKILL.md の用語との対�
 
 - 下の操作は、conductor も orchestrator も使う。herdr は、どのセッションが作った workspace かを区別しない。
   - orchestrator は、自分が作った workspace（表示名が `<theme>-` で始まるもの）だけを操作する。`herdr workspace list` や `agent list` には、ほかのテーマや固定のセッションも出るので、名前で見分ける。例外は advisor への相談（下の「advisor に相談する」の `agent list`、`agent wait`、`agent prompt`、`agent read`）。worker も同じ。
-  - 固定のセッション（tracker、wiki）への `agent prompt` は、conductor だけが送る（SKILL.md の「固定のセッション」）。orchestrator と worker が送るのは禁止。
+  - 固定のセッション（tracker、wiki）への `agent prompt` は、conductor だけが送る（conductor.md の「固定のセッション」）。orchestrator と worker が送るのは禁止。
   - 例外は advisor。advisor への `agent prompt` は、orchestrator と worker だけが送る（下の「advisor に相談する」）。conductor は送らない。
 - 作業中（`working`）のセッションに `agent prompt` を送ったときに、どう扱われるか（入力欄に残るか、次の入力として順に渡るか）は未確認。送る前に `agent list` で状態を見て、`done` か `idle` のときに送る。
 
@@ -44,7 +44,7 @@ herdr workspace list
 herdr workspace rename <workspace_id> <新しい表示名>
 ```
 
-- 端末を再起動したあと、herdr が前の workspace を label ごと残すことがある。その中で conductor が起動すると、固定のセッションや orchestrator の label が自分の workspace に付いたままになる。SKILL.md の「起動した直後の確認」は、これに備えたもの。
+- 端末を再起動したあと、herdr が前の workspace を label ごと残すことがある。その中で conductor が起動すると、固定のセッションや orchestrator の label が自分の workspace に付いたままになる。conductor.md の「固定のセッション」にある、起動した直後の表示名の確認は、これに備えたもの。
 
 ### 作業場所を作る
 
@@ -158,7 +158,7 @@ end=$((<待ち始めの秒> + 1200)); while [ "$(date +%s)" -lt "$end" ]; do [ -
 - `agent prompt` が `agent_blocked` を返したら、advisor は確認待ちで止まっている。答えずに、報告に書いて止まる。
 - 1 つの相談につき、`agent prompt` は 1 回だけ（4. で送り直すときを除く）。続けて聞きたいことは、新しい質問のファイル（番号を 1 つ増やした `…-<NN+1>-ask.md`）にする。
 - conductor が advisor を起動するときは、上の「エージェントを起動する」の `--model` つきの形を使う。起動のあとに `agent prompt` は送らない。
-- conductor が advisor を作り直すとき（SKILL.md の「4. 回収して報告する」の例外。ユーザーに聞いてから）は、`herdr agent list` で `idle` か `done` を確かめ、`herdr workspace list` で表示名 `advisor` の `workspace_id` を取り直して閉じ、同じ手順で作る。
+- conductor が advisor を作り直すとき（conductor.md の「4. 回収して報告する」の例外。ユーザーに聞いてから）は、`herdr agent list` で `idle` か `done` を確かめ、`herdr workspace list` で表示名 `advisor` の `workspace_id` を取り直して閉じ、同じ手順で作る。
 
 ### git の worktree を用意する（任意）
 

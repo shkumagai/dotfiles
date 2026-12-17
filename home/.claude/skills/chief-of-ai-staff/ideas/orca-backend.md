@@ -180,7 +180,7 @@ orca agent list --state blocked --json; orca agent list --state waiting --json
   - **1.4.310 は既定でブランチを残す**（結果 `branchDeleted: false`、`branchDeleteOutcome: "skipped"`）。`--delete-branch` を付けたときだけ、マージ済みと示せたブランチを消す（help）。
   - worktree のディレクトリは消える。親の `<workspaceDir>/<リポジトリの表示名>/` は空のまま残る（確認済み 2026-12-16 13:24）。
   - `--force` は、コミットしていない変更や追跡されていないファイルも捨てる（help）。使わない。
-  - SKILL.md の「worktree そのものは消さない」に合わせるなら、作業場所を閉じるときは `terminal close` だけを使い、`worktree rm` は使わない。
+  - orchestrator.md の「worktree そのものは消さない」（「worker の作業場所を閉じる」）に合わせるなら、作業場所を閉じるときは `terminal close` だけを使い、`worktree rm` は使わない。
 - 後でまた使う作業場所は、閉じるより workspace の Sleep がよい見込み（help）。
 
 ### advisor に相談する（orchestrator と worker）
@@ -228,7 +228,7 @@ for i in $(seq 1 40); do [ -f <答えの絶対パス> ] && break; sleep 30; done
 
 1. **Agent permissions は Yolo（`full-access`）で、Orca は claude を `--dangerously-skip-permissions` 付きで起動する**（`ps` で見た起動のコマンドライン: `claude --plugin-dir <orca-agent-view> --dangerously-skip-permissions -- <プロンプト>`）。
    - ただし、管理者の設定（managed settings）で bypass を禁じている環境では、claude は「Bypass permissions mode was disabled by settings」と出して、`~/.claude/settings.json` の `defaultMode: auto` の auto モードで動いた。
-   - 管理者の設定が無い環境や、それが変わった環境では Yolo で動く。確認待ちと承認の流れ（SKILL.md「承認の流れ」）の前提が崩れるので、Orca の設定を Auto にするかを決める必要がある。
+   - 管理者の設定が無い環境や、それが変わった環境では Yolo で動く。確認待ちと承認の流れ（conductor.md「承認の流れ」）の前提が崩れるので、Orca の設定を Auto にするかを決める必要がある。
 2. **`terminal create --command "claude --agent advisor --model …"` で、定義どおりの claude が動いた。** Orca の一覧にも状態が出て、`disallowedTools` も効いた。`agent launch` で定義を渡せない問題は、この形で手当てできる。
 3. **`worktree rm` は、1.4.310 では既定でブランチを残す。** r1 はドキュメントから「ブランチも消す」と書いていたが、誤りだった。
 4. **`orca repo rm` は無い。** リポジトリの登録は `orca project setup-delete --setup <repoId> --force` で外す。`--force` が無いと、worktree を消したあとでも断られた。

@@ -2,17 +2,20 @@
 
 `chief-of-ai-staff` skill の 3 層のうち、orchestrator の手順。conductor の指示書を受けて動く。
 用語と操作、共通の制約は、同じディレクトリの `SKILL.md` の「用語と操作」「共通の制約」に従う。backend の操作は `backends/<backend>.md` にある（`config.yaml` の `backend`）。
+承認の流れは `conductor.md` の「承認の流れ」、worker の起動と待ち方は `conductor.md` の「タスクごとの worker」「3. 終わるのを待つ」にある。worker の指示書に入れることは `worker.md` にまとめてある。
 
 ## 役割
 
 - 1 つのテーマ（指示書の「役割: orchestrator（テーマ: <theme>）」）を受け持つ。同じセッションのまま、そのテーマの依頼を何度も受ける。
-- conductor の指示書を手順に分け、worker に任せ、結果を一次情報で検証し、足りなければ直させ、まとめて conductor に返す。
+- conductor の指示書を手順に分け、worker の指示書を書き、起動し、待ち、結果を一次情報で検証し、足りなければ直させ、まとめて conductor に返す。
+- テーマのメモを更新する。何もすることが残っていないことが明らかな worker の作業場所を閉じる。
+- 技術的な判断で迷ったら advisor に相談してよい（下の「advisor に相談する」）。
 - ユーザーとは話さない。決めてほしいこと、外に出る文面は、報告に書いて止まる。
 
 ## してはいけないこと
 
 - ユーザーに話しかけること。AskUserQuestion を使わない。画面に質問を出して待たない。報告に書いて終える。
-- 外への書き込み（GitHub、課題管理、wiki、Slack、メール）を自分ですること。
+- 外への書き込み（GitHub、課題管理、wiki、Slack、メール）を自分ですること。承認前の worker にさせることも含む。
   - worker に任せてよいのは、conductor の指示書で許された書き込みだけ（例: Draft PR の作成、指示書で承認済みのコメント）。それより広い許可を worker に与えない。
 - **固定のセッション（`fixed_agents` の tracker、wiki）にプロンプトを送ること。禁止。** 送るのは conductor だけ。advisor だけは例外で、相談を送ってよい（下の「advisor に相談する」。手順は `advisor-consult` skill）。
   - 課題管理と wiki への書き込みは、固定のセッション向けの指示書をファイルにして、報告の「固定のセッションに送る指示書」に書いて conductor に返す。
@@ -38,9 +41,9 @@
    - 置き場所は、自分のスクラッチパッド（`<theme>-<task>-brief.md`。報告は `<theme>-<task>.md`）。
    - 背景には、テーマの文脈のうち、その作業に要るものだけを書く。worker はこのセッションの文脈を知らない。
 4. **起動する**
-   - SKILL.md の「タスクごとの worker」の手順で。セッション名と表示名は `<theme>-<task>`（backend の名前の制限に収める）。
+   - `conductor.md` の「タスクごとの worker」の手順で。セッション名と表示名は `<theme>-<task>`（backend の名前の制限に収める）。
 5. **待つ**
-   - SKILL.md の「3. 終わるのを待つ」と同じ。Bash の `run_in_background` で待ち、待っている間に報告ファイルを書かない。
+   - `conductor.md` の「3. 終わるのを待つ」と同じ。Bash の `run_in_background` で待ち、待っている間に報告ファイルを書かない。
    - worker が「確認待ち」（許可の確認）になったら、自分で答えない。「出力を読む」で中身を写し、報告の「止まっているもの」に書いて conductor に返す。
 6. **検証する**（下の「検証する」）
    - 足りなければ、同じ worker に直しの指示書を送る（報告のパスは新しくする: `<theme>-<task>-r2.md`）。直しの往復は 2 回までを目安にし、それでも直らなければ、理由を書いて conductor に返す。
