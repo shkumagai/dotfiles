@@ -57,8 +57,8 @@ echo "$HERDR_WORKSPACE_ID" "$HERDR_TAB_ID" "$HERDR_PANE_ID"
 ```
 
 - 自分のまとまり・作業場所は、表示名ではなく、これで見分ける（表示名は重なることがある）。
-- pane を別の workspace に移すと、pane の ID は変わるが、環境変数は古いまま残る（`herdr --skill`）。cas では pane を移さない。
-  - 移せること自体は確認済み（2026-12-17 18:55 JST の試し）。`herdr pane move <pane_id> --new-tab --workspace <ID> --label <表示名> --no-focus` で、agent の名前・セッション ID・会話の文脈はそのまま、pane・tab・workspace の ID は新しくなった。元の tab が最後の tab なら、元の workspace も閉じた。`--new-tab` に `--tab-label` を渡すと usage が出て何もしない。
+- pane を別の workspace に移すと、pane の ID は変わるが、そのプロセスの環境変数は古いまま残る（確認済み 2026-12-18 07:05 JST。2 回移した後も、claude のプロセスの環境は最初の `HERDR_WORKSPACE_ID`・`HERDR_TAB_ID`・`HERDR_PANE_ID` のままだった）。移されたセッションの今の居場所は、`herdr agent get <自分のセッション名>` で取れる（同じ試しで、移すたびに新しい pane・tab・workspace が返った）。cas では pane を移さない。
+  - 移せること自体は確認済み（2026-12-17 18:55 JST と 2026-12-18 07:05 JST の試し）。`--new-tab --workspace <ID> --label <表示名>`、`--tab <tab_id> --split right|down`、`--new-workspace --label <まとまりの表示名> --tab-label <作業場所の表示名>` の 3 つの形すべてで、agent の名前・セッション ID・terminal_id はそのまま、pane の ID は新しくなった（tab・workspace も、移した先のものになる）。元の tab・workspace が最後の pane を失うと、どの形でも閉じた（出力の `closed_tab_id`・`closed_workspace_id`）。`--new-tab` に `--tab-label` を渡すと usage が出て何もしない。
 
 ### まとまりの一覧を見る
 
@@ -69,7 +69,8 @@ herdr workspace get <workspace_id>
 ```
 
 - 各行の `workspace_id`、`label`、`agent_status`（中の agent をまとめた状態）、`tab_count`、`pane_count` を見る。
-- 中に `blocked` が 1 つでもあれば、workspace の `agent_status` は `blocked`。blocked がいなくなると `done`、見られたあとは `idle` になる（確認済み 2026-12-17 の試し）。
+- workspace の `agent_status` は、中の agent を **blocked > done > working > idle** の順でまとめる（確認済み 2026-12-17・2026-12-18 の試し）。中に `done` が 1 つでもあると、ほかの agent が `working` でも workspace は `done` になる（2026-12-18 07:06 JST、`tasks` の workspace が done の tab と working の tab で `done`）。**workspace の `done` は「中に動いているセッションがない」という意味ではない**。中の様子は `tab list` か `agent list` で 1 つずつ見る。
+- `done` は終わったがまだ見られていない状態、`idle` は見られた後の状態。CLI と API では、server の seen state で分ける。明示の focus コマンドで seen になり、`agent read`・`pane read` ではならない（`herdr --skill`。read で `done` のままなことは確認済み 2026-12-18 07:04 JST）。cas はフォーカスを動かさないので、cas の操作だけでは `done` は `idle` に戻らない。
 
 ### まとまりの表示名を付け直す
 
@@ -101,7 +102,7 @@ herdr workspace close <workspace_id>
 ```
 
 - 中の tab、pane、agent（blocked のものも）と claude のプロセス、親のシェルまで、すべて終わる。確認は出ず、すぐ `{"type":"ok"}` が返る（確認済み 2026-12-17 18:56 JST。blocked と done の agent が 1 つの tab にいる workspace を閉じ、数秒後に `workspace list`・`agent list`・`ps` から消えていた）。
-- 閉じる前に `herdr tab list --workspace <workspace_id>` で中を見る。`working`・`blocked` の tab があれば閉じない。
+- 閉じる前に `herdr tab list --workspace <workspace_id>` で中を見る。`working`・`blocked` の tab があれば閉じない。workspace の `agent_status` が `done` でも、中に `working` の tab がいることがあるので、workspace の値だけで判断しない。
 - linked の worktree の workspace があると `workspace_group_close_required` が返ることがある（`herdr --skill`）。そのときは `--group` を足さずに、ユーザーに伝える（cas では未確認）。
 - 閉じてよいのは、conductor がユーザーに聞いたテーマのまとまりだけ。`fixed` と conductor のまとまりは閉じない。
 
@@ -118,7 +119,7 @@ herdr api snapshot
 
 - `tab list` の各行: `tab_id`、`label`、`agent_status`、`pane_count`、`focused`（確認済み 2026-12-17 の試し）。orchestrator は自分の workspace（`$HERDR_WORKSPACE_ID`）を渡して、配下の worker の様子を 1 回で見る。
 - `pane list --workspace <workspace_id>` にも `tab_id` と `agent_status` が出るが、agent の名前は出ない。名前から引くなら `agent list` を使う。
-- 1 つの tab を分けて agent のいない shell の pane を足しても、tab の `agent_status` は変わらなかった（確認済み）。1 つの tab に agent が 2 つ以上いるときは、workspace と同じく blocked が優先される（blocked + done → `blocked`、blocked + working → `blocked`。確認済み 2026-12-17 18:54 JST）。blocked がいないときの working・done・idle の組み合わせは未確認。cas では 1 つの tab に agent を 1 つだけ置く。
+- 1 つの tab を分けて agent のいない shell の pane を足しても、tab の `agent_status` は変わらなかった（確認済み）。1 つの tab に agent が 2 つ以上いるときも、workspace と同じく blocked > done > working > idle の順でまとまる（blocked + done・blocked + working → `blocked`、working + done → `done`、working + idle → `working`、done + idle → `done`。確認済み 2026-12-17 18:54 JST・2026-12-18 07:03 JST）。working が done に隠れるので、cas では 1 つの tab に agent を 1 つだけ置く。
 
 ### 作業場所の表示名を付け直す
 
