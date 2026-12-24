@@ -10,7 +10,7 @@ conductor（ユーザーと直接話しているセッション）は、この�
 
 - config は chief-of-ai-staff skill のもの（`~/.claude/skills/chief-of-ai-staff/config.yaml`）。このファイルの `fixed_agents.advisor.*` と `backend` は、そこの値。
 - 「セッションの一覧を見る」は、chief-of-ai-staff の操作の名前。コマンドは `backends/<backend>.md` にある。
-- worker は、chief-of-ai-staff skill のほかのファイルを使わない。このファイルと、`backends/<backend>.md` の「advisor に相談する」の節だけを読めばよい。
+- worker は、chief-of-ai-staff skill のほかのファイルを使わない。このファイルと、`backends/<backend>.md` の「advisor に相談する」の節、その節が読むよう指している同じファイルの節だけを読めばよい。
 
 ## 相談してよいもの・しないもの
 

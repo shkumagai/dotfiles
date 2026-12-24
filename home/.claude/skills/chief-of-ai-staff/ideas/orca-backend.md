@@ -2,6 +2,7 @@
 
 ## 状態と結論
 
+- **追記（2026-12-24）**: 2026-12-23〜24 に Orca 1.4.321 で試験し、選べる backend の 1 つとして `backends/orca.md` を足した。herdr からの移行ではない（`config.example.yaml` の既定は `herdr` のまま）。Orca での操作は `backends/orca.md` を正とする。下は 2026-12-16〜17 の検討の記録で、当時のまま残す。
 - 2026-12-16 に、この skill の backend に Orca（https://github.com/stablyai/orca 、GUI の Agent IDE。CLI は `orca`）を足せるかを検討した。
   - ソース（タグ v1.4.311）の同梱ドキュメントと CLI の仕様を読んだ。
   - 手元の Orca 1.4.310 を、使い捨ての試験用リポジトリで動かして確かめた（2026-12-16 13:19〜13:25）。
